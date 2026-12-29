@@ -14,7 +14,7 @@ verify-rocky9-x86_64-aarch64:
   image:
     name: rockylinux:9
     docker:
-      platform: linux/amd64
+      platform: linux/arm64
   needs:
     - build-rocky9-x86_64-aarch64
   variables:

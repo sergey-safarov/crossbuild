@@ -9,7 +9,7 @@ verify-aarch64-x86_64:
   image:
     name: fedora:45
     docker:
-      platform: linux/arm64
+      platform: linux/amd64
   needs:
     - build-aarch64-x86_64
   variables:

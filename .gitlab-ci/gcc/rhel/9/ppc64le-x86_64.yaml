@@ -18,7 +18,7 @@ verify-rhel9-ppc64le-x86_64:
   image:
     name: registry.access.redhat.com/ubi9/ubi:9.9
     docker:
-      platform: linux/ppc64le
+      platform: linux/amd64
   needs:
     - build-rhel9-ppc64le-x86_64
   variables:

@@ -9,7 +9,7 @@ verify-el9-s390x-x86_64:
   image:
     name: quay.io/centos/centos:stream9
     docker:
-      platform: linux/s390x
+      platform: linux/amd64
   needs:
     - build-el9-s390x-x86_64
   variables:

@@ -13,7 +13,7 @@ verify-alma10-ppc64le-x86_64:
   image:
     name: almalinux:10
     docker:
-      platform: linux/ppc64le
+      platform: linux/amd64
   needs:
     - build-alma10-ppc64le-x86_64
   variables:

@@ -13,7 +13,7 @@ verify-rocky9-ppc64le-x86_64:
   image:
     name: rockylinux:9
     docker:
-      platform: linux/ppc64le
+      platform: linux/amd64
   needs:
     - build-rocky9-ppc64le-x86_64
   variables:

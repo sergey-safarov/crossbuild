@@ -13,7 +13,7 @@ verify-alma9-s390x-x86_64:
   image:
     name: almalinux:9
     docker:
-      platform: linux/s390x
+      platform: linux/amd64
   needs:
     - build-alma9-s390x-x86_64
   variables:

@@ -14,7 +14,7 @@ verify-alma10-ppc64le-aarch64:
   image:
     name: almalinux:10
     docker:
-      platform: linux/ppc64le
+      platform: linux/arm64
   needs:
     - build-alma10-ppc64le-aarch64
   variables:

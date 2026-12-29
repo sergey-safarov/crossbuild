@@ -14,7 +14,7 @@ verify-el10-ppc64le-aarch64:
   image:
     name: quay.io/centos/centos:stream10
     docker:
-      platform: linux/ppc64le
+      platform: linux/arm64
   needs:
     - build-el10-ppc64le-aarch64
   variables:

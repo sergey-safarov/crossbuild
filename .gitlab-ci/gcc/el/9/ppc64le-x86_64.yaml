@@ -9,7 +9,7 @@ verify-el9-ppc64le-x86_64:
   image:
     name: quay.io/centos/centos:stream9
     docker:
-      platform: linux/ppc64le
+      platform: linux/amd64
   needs:
     - build-el9-ppc64le-x86_64
   variables:

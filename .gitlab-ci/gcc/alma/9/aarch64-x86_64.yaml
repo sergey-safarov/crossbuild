@@ -13,7 +13,7 @@ verify-alma9-aarch64-x86_64:
   image:
     name: almalinux:9
     docker:
-      platform: linux/arm64
+      platform: linux/amd64
   needs:
     - build-alma9-aarch64-x86_64
   variables:

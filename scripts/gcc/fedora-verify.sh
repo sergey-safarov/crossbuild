@@ -15,17 +15,19 @@ case "$BUILD_ARCH" in
   aarch64) build_file=aarch64 ;;
   *) echo "unsupported BUILD_ARCH=$BUILD_ARCH" >&2; exit 1 ;;
 esac
-dnf -y install gcc glibc-devel file rpm
-file /usr/bin/gcc | grep -q "$target_file"
+sysroot="/usr/${TARGET_ARCH}-redhat-linux/sys-root/fc45"
+dnf -y install gcc file rpm "sysroot-${TARGET_ARCH}-fc45-glibc"
+test -f "$sysroot/usr/include/stdio.h"
+file /usr/bin/gcc | grep -q "$build_file"
 rpm -Uvh --ignorearch --nosignature --nodigest "$OUT_DIR"/"${toolset}"-*.rpm
-file /usr/bin/gcc | grep -q "$target_file"
+file /usr/bin/gcc | grep -q "$build_file"
 . "/opt/crossbuild/${BUILD_ARCH}-${TARGET_ARCH}/enable"
-file /usr/bin/gcc | grep -q "$target_file"
+file /usr/bin/gcc | grep -q "$build_file"
 file -L "$(command -v gcc)" | grep -q "$build_file"
 file -L "$(command -v as)" | grep -q "$build_file"
 file -L "$(command -v ld)" | grep -q "$build_file"
 file -L "$(gcc -print-prog-name=cc1)" | grep -q "$build_file"
 test "$(gcc -dumpmachine)" = "${TARGET_ARCH}-redhat-linux"
 printf 'int main(void){return 0;}\n' > hello.c
-gcc hello.c -o hello
+gcc --sysroot="$sysroot" hello.c -o hello
 file hello | grep -q "$target_file"

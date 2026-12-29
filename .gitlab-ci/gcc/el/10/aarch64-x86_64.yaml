@@ -9,7 +9,7 @@ verify-el10-aarch64-x86_64:
   image:
     name: quay.io/centos/centos:stream10
     docker:
-      platform: linux/arm64
+      platform: linux/amd64
   needs:
     - build-el10-aarch64-x86_64
   variables:

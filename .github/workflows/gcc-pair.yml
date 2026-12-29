@@ -75,11 +75,11 @@ jobs:
         if: always() && inputs.rhel_release != ''
         run: bash scripts/gcc/rhel-subscribe.sh unregister
 
-  verify-native:
+  verify:
     name: verify-${{ inputs.id }}
     needs: build
-    if: (inputs.target_arch == 'x86_64' || inputs.target_arch == 'aarch64') && (inputs.rhel_release == '' || github.event_name != 'pull_request')
-    runs-on: ${{ inputs.target_arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    if: inputs.rhel_release == '' || github.event_name != 'pull_request'
+    runs-on: ${{ inputs.build_arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 360
     container:
       image: ${{ inputs.image }}
@@ -112,57 +112,3 @@ jobs:
       - name: Unsubscribe RHEL
         if: always() && inputs.rhel_release != ''
         run: bash scripts/gcc/rhel-subscribe.sh unregister
-
-  verify-qemu:
-    name: verify-${{ inputs.id }}
-    needs: build
-    if: (inputs.target_arch == 'ppc64le' || inputs.target_arch == 's390x') && (inputs.rhel_release == '' || github.event_name != 'pull_request')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 360
-    env:
-      BUILD_ARCH: ${{ inputs.build_arch }}
-      TARGET_ARCH: ${{ inputs.target_arch }}
-      OUT_DIR: ${{ inputs.out_dir }}
-      RHEL_RELEASE: ${{ inputs.rhel_release }}
-      FAMILY: ${{ inputs.family }}
-      IMAGE: ${{ inputs.image }}
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v4
-        with:
-          name: gcc-${{ inputs.id }}
-          path: ${{ inputs.out_dir }}
-      - uses: docker/setup-qemu-action@v3
-        with:
-          platforms: ${{ inputs.target_arch }}
-      - name: Verify
-        env:
-          RHSM_USERNAME: ${{ secrets.RHSM_USERNAME }}
-          RHSM_PASSWORD: ${{ secrets.RHSM_PASSWORD }}
-        run: |
-          set -euo pipefail
-          docker run --rm --platform "linux/${TARGET_ARCH}" \
-            -v "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}" \
-            -w "${GITHUB_WORKSPACE}" \
-            -e BUILD_ARCH \
-            -e TARGET_ARCH \
-            -e OUT_DIR \
-            -e RHEL_RELEASE \
-            -e FAMILY \
-            -e RHSM_USERNAME \
-            -e RHSM_PASSWORD \
-            -e HOME=/root \
-            "${IMAGE}" \
-            bash -lc '
-              set -euo pipefail
-              cleanup() {
-                if [ -n "${RHEL_RELEASE:-}" ]; then
-                  bash scripts/gcc/rhel-subscribe.sh unregister
-                fi
-              }
-              trap cleanup EXIT
-              if [ -n "${RHEL_RELEASE:-}" ]; then
-                bash scripts/gcc/rhel-subscribe.sh
-              fi
-              bash "scripts/gcc/${FAMILY}-verify.sh"
-            '

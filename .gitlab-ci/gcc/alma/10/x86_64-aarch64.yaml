@@ -14,7 +14,7 @@ verify-alma10-x86_64-aarch64:
   image:
     name: almalinux:10
     docker:
-      platform: linux/amd64
+      platform: linux/arm64
   needs:
     - build-alma10-x86_64-aarch64
   variables:

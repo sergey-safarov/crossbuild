@@ -19,7 +19,7 @@ verify-rhel10-s390x-aarch64:
   image:
     name: registry.access.redhat.com/ubi10/ubi:10.3
     docker:
-      platform: linux/s390x
+      platform: linux/arm64
   needs:
     - build-rhel10-s390x-aarch64
   variables:

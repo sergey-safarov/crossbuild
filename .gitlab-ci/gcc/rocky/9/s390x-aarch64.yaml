@@ -14,7 +14,7 @@ verify-rocky9-s390x-aarch64:
   image:
     name: rockylinux:9
     docker:
-      platform: linux/s390x
+      platform: linux/arm64
   needs:
     - build-rocky9-s390x-aarch64
   variables:

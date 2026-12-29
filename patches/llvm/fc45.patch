@@ -1,0 +1,299 @@
+--- llvm.spec	2026-12-28 19:07:57.720039319 +0200
++++ llvm.spec	2026-12-28 21:36:01.481084342 +0200
+@@ -9,6 +9,8 @@
+ ## END: Set by rpmautospec
+ 
+ #region globals
++%global crossbuild_collection 1
++%{!?target_arch:%{error:target_arch must be defined}}
+ #region version
+ %global maj_ver 23
+ %global min_ver 1
+@@ -39,7 +41,7 @@
+ # Enable this in order to disable a lot of features and get to clang as fast
+ # as possible. This is useful in order to bisect issues affecting LLVM, clang
+ # or LLD.
+-%bcond_with fastclang
++%bcond_without fastclang
+ %if %{with fastclang}
+ %define bcond_override_default_lldb 0
+ %define bcond_override_default_offload 0
+@@ -499,7 +501,37 @@
+ 
+ #region packages
+ #region main package
+-Name:		%{pkg_name_llvm}
++Name:		wisteriabg-llvm-23-%{_arch}-runtime
++%global __brp_check_rpaths %{nil}
++%global debug_package %{nil}
++%global __os_install_post %{nil}
++%define __strip /bin/true
++%global _unpackaged_files_terminate_build 0
++%global _lto_cflags %{nil}
++%define crossbuild_root /opt/crossbuild/llvm/%{_arch}-%{target_arch}
++%define crossbuild_prefix %{crossbuild_root}/root/usr
++%define crossbuild_sysroot /usr/%{target_arch}-redhat-linux/sys-root/fc45
++%define crossbuild_libdir %{crossbuild_root}/buildroot/lib64
++%if "%{_arch}" == "x86_64"
++%define crossbuild_interp %{crossbuild_libdir}/ld-linux-x86-64.so.2
++%define crossbuild_ldso /lib64/ld-linux-x86-64.so.2
++%else
++%define crossbuild_interp %{crossbuild_libdir}/ld-linux-aarch64.so.1
++%define crossbuild_ldso /lib/ld-linux-aarch64.so.1
++%endif
++%if "%{target_arch}" == "x86_64"
++%global crossbuild_llvm_target X86
++%elif "%{target_arch}" == "aarch64"
++%global crossbuild_llvm_target AArch64
++%elif "%{target_arch}" == "ppc64le"
++%global crossbuild_llvm_target PowerPC
++%elif "%{target_arch}" == "s390x"
++%global crossbuild_llvm_target SystemZ
++%else
++%{error:unsupported target_arch %{target_arch}}
++%endif
++ExclusiveArch:	%{_arch}
++AutoReqProv:	no
+ Version:	%{maj_ver}.%{min_ver}.%{patch_ver}%{?rc_ver:~%{rc_ver}}%{?llvm_snapshot_version_suffix:~%{llvm_snapshot_version_suffix}}
+ %if 0%{?rhel} == 8
+ Release:	1%{?dist}
+@@ -801,9 +833,11 @@
+ %global py_reproducible_pyc_path %{buildroot}%{python3_sitelib}
+ %endif
+ 
++%if !%{crossbuild_collection}
+ Requires:	%{pkg_name_llvm}-libs%{?_isa} = %{version}-%{release}
+ 
+ Provides:	llvm(major) = %{maj_ver}
++%endif
+ 
+ %description
+ LLVM is a compiler infrastructure designed for compile-time, link-time,
+@@ -812,6 +846,7 @@
+ tools as well as libraries with equivalent functionality.
+ #endregion main package
+ 
++%if !%{crossbuild_collection}
+ #region LLVM lit package
+ %if %{with python_lit}
+ %package -n python%{python3_pkgversion}-lit
+@@ -1468,6 +1503,41 @@
+ %endif
+ #endregion libclc packages
+ #endregion packages
++%endif
++
++%if %{crossbuild_collection}
++%package -n wisteriabg-llvm-23-%{_arch}-clang
++Summary:	Collection C compiler for %{target_arch}-redhat-linux
++Requires:	wisteriabg-llvm-23-%{_arch}-lld = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-%{_arch}-compiler-rt = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-%{_arch}-buildroot = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-%{_arch}-runtime = %{version}-%{release}
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-clang
++Cross clang that runs on %{_arch} and defaults to %{target_arch}-redhat-linux.
++
++%package -n wisteriabg-llvm-23-%{_arch}-lld
++Summary:	Collection linker for %{target_arch}-redhat-linux
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-lld
++Cross lld for the %{target_arch} collection.
++
++%package -n wisteriabg-llvm-23-%{_arch}-compiler-rt
++Summary:	Collection %{target_arch} compiler-rt builtins
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-compiler-rt
++Target compiler-rt builtins used by the %{target_arch} collection compiler.
++
++%package -n wisteriabg-llvm-23-%{_arch}-buildroot
++Summary:	%{_arch} runtime used to execute the collection compiler
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-buildroot
++Build-architecture glibc and compiler libraries installed beside the target root.
++%endif
+ 
+ #region prep
+ %prep
+@@ -1587,6 +1657,7 @@
+ %endif
+ #endregion python buildrequires
+ 
++%if !%{crossbuild_collection}
+ #region build
+ %build
+ # TODO(kkleine): In clang we had this %ifarch s390 s390x aarch64 %ix86 ppc64le
+@@ -3242,6 +3313,120 @@
+ fi
+ %endif
+ #endregion misc
++%endif
++
++%if %{crossbuild_collection}
++%build
++echo "--gcc-triple=%{_target_cpu}-redhat-linux" > /tmp/clang.cfg
++mkdir -p stage1 stage2
++cmake -S llvm -B stage1 -G Ninja \
++  -DCMAKE_BUILD_TYPE=Release \
++  -DCMAKE_INSTALL_PREFIX=%{crossbuild_prefix} \
++  -DCMAKE_C_COMPILER=/usr/bin/clang \
++  -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
++  -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG" \
++  -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" \
++  -DLLVM_ENABLE_PROJECTS="clang;lld" \
++  -DLLVM_TARGETS_TO_BUILD=%{crossbuild_llvm_target} \
++  -DLLVM_DEFAULT_TARGET_TRIPLE=%{target_arch}-redhat-linux \
++  -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON \
++  -DLLVM_ENABLE_ASSERTIONS=OFF \
++  -DLLVM_INCLUDE_TESTS=OFF \
++  -DLLVM_INCLUDE_BENCHMARKS=OFF \
++  -DLLVM_INCLUDE_EXAMPLES=OFF \
++  -DCLANG_INCLUDE_TESTS=OFF \
++  -DLLVM_BUILD_LLVM_DYLIB=ON \
++  -DLLVM_LINK_LLVM_DYLIB=ON \
++  -DCLANG_LINK_CLANG_DYLIB=ON \
++  -DLLVM_ENABLE_ZLIB=ON \
++  -DLLVM_ENABLE_ZSTD=ON \
++  -DLLVM_ENABLE_FFI=ON \
++  -DLLVM_ENABLE_RTTI=ON \
++  -DLLVM_ENABLE_TERMINFO=OFF \
++  -DLLVM_ENABLE_LIBEDIT=OFF \
++  -DLLVM_ENABLE_LIBXML2=OFF \
++  -DCLANG_DEFAULT_UNWINDLIB=libgcc \
++  -DCLANG_DEFAULT_RTLIB=compiler-rt \
++  -DLLVM_ENABLE_LLD=ON \
++  -DLLVM_PARALLEL_LINK_JOBS=1 \
++  -DLLVM_RAM_PER_COMPILE_JOB=1536 \
++  -DCMAKE_SKIP_INSTALL_STRIP=ON
++ninja -C stage1 -j"$(nproc)" clang lld llvm-config llvm-ar
++cmake -S compiler-rt -B stage2 -G Ninja \
++  -DCMAKE_BUILD_TYPE=Release \
++  -DCMAKE_INSTALL_PREFIX=%{crossbuild_prefix} \
++  -DCMAKE_C_COMPILER="$PWD/stage1/bin/clang" \
++  -DCMAKE_CXX_COMPILER="$PWD/stage1/bin/clang++" \
++  -DCMAKE_ASM_COMPILER="$PWD/stage1/bin/clang" \
++  -DCMAKE_C_COMPILER_TARGET=%{target_arch}-redhat-linux \
++  -DCMAKE_CXX_COMPILER_TARGET=%{target_arch}-redhat-linux \
++  -DCMAKE_ASM_COMPILER_TARGET=%{target_arch}-redhat-linux \
++  -DCMAKE_SYSROOT=%{crossbuild_sysroot} \
++  -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
++  -DCMAKE_C_FLAGS="--sysroot=%{crossbuild_sysroot}" \
++  -DCMAKE_CXX_FLAGS="--sysroot=%{crossbuild_sysroot}" \
++  -DCMAKE_ASM_FLAGS="--sysroot=%{crossbuild_sysroot}" \
++  -DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON \
++  -DCOMPILER_RT_BUILD_BUILTINS=ON \
++  -DCOMPILER_RT_BUILD_SANITIZERS=OFF \
++  -DCOMPILER_RT_BUILD_XRAY=OFF \
++  -DCOMPILER_RT_BUILD_LIBFUZZER=OFF \
++  -DCOMPILER_RT_BUILD_PROFILE=OFF \
++  -DCOMPILER_RT_BUILD_MEMPROF=OFF \
++  -DCOMPILER_RT_BUILD_ORC=OFF \
++  -DCOMPILER_RT_BUILD_CTX_PROFILE=OFF \
++  -DCOMPILER_RT_BUILD_GWP_ASAN=OFF \
++  -DLLVM_CONFIG_PATH="$PWD/stage1/bin/llvm-config" \
++  -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON \
++  -DCOMPILER_RT_INSTALL_PATH=%{crossbuild_prefix}/lib/clang/%{maj_ver} \
++  -DCMAKE_SKIP_INSTALL_STRIP=ON
++ninja -C stage2 -j"$(nproc)"
++
++%install
++rm -rf %{buildroot}
++DESTDIR=%{buildroot} ninja -C stage1 install
++DESTDIR=%{buildroot} ninja -C stage2 install
++if [ -d %{buildroot}%{crossbuild_prefix}/lib/%{target_arch}-redhat-linux ]; then
++  install -d %{buildroot}%{crossbuild_prefix}/lib/clang/%{maj_ver}/lib
++  mv %{buildroot}%{crossbuild_prefix}/lib/%{target_arch}-redhat-linux %{buildroot}%{crossbuild_prefix}/lib/clang/%{maj_ver}/lib/
++fi
++install -d %{buildroot}%{crossbuild_prefix}/bin
++ln -sfn clang %{buildroot}%{crossbuild_prefix}/bin/cc
++ln -sfn ld.lld %{buildroot}%{crossbuild_prefix}/bin/ld
++cat > %{buildroot}%{crossbuild_prefix}/bin/clang.cfg << EOF
++--target=%{target_arch}-redhat-linux
++--sysroot=/
++-fuse-ld=lld
++-resource-dir=%{crossbuild_prefix}/lib/clang/%{maj_ver}
++EOF
++cp -a %{buildroot}%{crossbuild_prefix}/bin/clang.cfg %{buildroot}%{crossbuild_prefix}/bin/clang++.cfg
++install -d %{buildroot}%{crossbuild_root}
++cat > %{buildroot}%{crossbuild_root}/enable << EOF
++export PATH=%{crossbuild_root}/root/usr/bin\${PATH:+:\$PATH}
++EOF
++install -d %{buildroot}%{crossbuild_libdir}
++cp -a %{crossbuild_ldso} %{buildroot}%{crossbuild_libdir}/
++find %{buildroot}%{crossbuild_prefix} -type f -exec file {} + | awk -F: '/ELF [0-9]+-bit/ {print $1}' > elf.list
++while read -r elf; do
++  ldd "$elf" | awk '/=> \// {print $3} /^\// {print $1}'
++done < elf.list | sort -u | while read -r lib; do
++  [ -e "$lib" ] || continue
++  cp -aL "$lib" %{buildroot}%{crossbuild_libdir}/
++done
++while read -r elf; do
++  if %{_bindir}/patchelf --print-interpreter "$elf" >/dev/null 2>&1; then
++    %{_bindir}/patchelf --set-interpreter %{crossbuild_interp} --set-rpath %{crossbuild_libdir} "$elf"
++  elif file "$elf" | grep -q 'shared object'; then
++    %{_bindir}/patchelf --set-rpath %{crossbuild_libdir} "$elf"
++  fi
++done < elf.list
++find %{buildroot}%{crossbuild_libdir} -type f -exec file {} + | awk -F: '/shared object/ {print $1}' | while read -r elf; do
++  case "$(basename "$elf")" in
++    ld-linux*|libc.so*|libm.so*|libgcc_s.so*|libstdc++.so*|libz.so*|libzstd.so*|libffi.so*) continue ;;
++  esac
++  %{_bindir}/patchelf --set-rpath %{crossbuild_libdir} "$elf"
++done
++%endif
+ 
+ #region files
+ %define expand_bins() %{lua:
+@@ -3284,6 +3469,7 @@
+ %define expand_includes() %{expand_generic -d %{_includedir} -i %{install_includedir} %*}
+ %define expand_datas() %{expand_generic -d %{_datadir} -i %{install_datadir} %*}
+ 
++%if !%{crossbuild_collection}
+ #region LLVM lit files
+ %if %{with python_lit}
+ %files -n python%{python3_pkgversion}-lit
+@@ -4129,6 +4315,40 @@
+ #endregion polly files
+ 
+ #endregion files
++%endif
++
++%if %{crossbuild_collection}
++%files
++%{crossbuild_root}/enable
++
++%files -n wisteriabg-llvm-23-%{_arch}-clang
++%{crossbuild_prefix}/bin/*
++%exclude %{crossbuild_prefix}/bin/lld
++%exclude %{crossbuild_prefix}/bin/lld-*
++%exclude %{crossbuild_prefix}/bin/ld
++%exclude %{crossbuild_prefix}/bin/ld.lld
++%exclude %{crossbuild_prefix}/bin/ld64.lld
++%exclude %{crossbuild_prefix}/bin/lld-link
++%exclude %{crossbuild_prefix}/bin/wasm-ld
++%{crossbuild_prefix}/include/
++%{crossbuild_prefix}/lib/
++%exclude %{crossbuild_prefix}/lib/clang/%{maj_ver}/lib/
++%exclude %{crossbuild_prefix}/lib/%{target_arch}-redhat-linux/
++%{crossbuild_prefix}/share/
++
++%files -n wisteriabg-llvm-23-%{_arch}-lld
++%{crossbuild_prefix}/bin/lld
++%{crossbuild_prefix}/bin/ld.lld
++%{crossbuild_prefix}/bin/ld
++%{crossbuild_prefix}/bin/lld-link
++%{crossbuild_prefix}/bin/wasm-ld
++
++%files -n wisteriabg-llvm-23-%{_arch}-compiler-rt
++%{crossbuild_prefix}/lib/clang/%{maj_ver}/lib/
++
++%files -n wisteriabg-llvm-23-%{_arch}-buildroot
++%{crossbuild_libdir}
++%endif
+ 
+ %changelog
+ ## START: Generated by rpmautospec

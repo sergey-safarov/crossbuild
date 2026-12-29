@@ -1,0 +1,218 @@
+--- gcc.spec
++++ gcc.spec
+@@ -1,3 +1,5 @@
++%global crossbuild_collection 1
++%{!?target_arch:%{error:target_arch must be defined}}
+ %global DATE 20260724
+ %global gitrev 9b7c3d461b3ec3ad6b529b2fa7b081b1ef1eb133
+ %global gcc_version 14.4.1
+@@ -164,7 +166,23 @@
+ # triggers filtering.
+ %global sysroot_prefix /usr/%{_arch}-redhat-linux/sys-root/%{sysroot_dist}
+ Summary: Various compilers (C, C++, Objective-C, ...)
+-Name: gcc
++Name: wisteriabg-gcc-14-%{_arch}-runtime
++%global crossbuild_collection 1
++%global __brp_check_rpaths %{nil}
++%global debug_package %{nil}
++%global _unpackaged_files_terminate_build 0
++%define crossbuild_root /opt/crossbuild/%{_arch}-%{target_arch}
++%define crossbuild_prefix %{crossbuild_root}/root/usr
++%define crossbuild_sysroot /usr/%{target_arch}-redhat-linux/sys-root/el10
++%define crossbuild_libdir %{crossbuild_root}/buildroot/lib64
++%if "%{_arch}" == "x86_64"
++%define crossbuild_interp %{crossbuild_libdir}/ld-linux-x86-64.so.2
++%define crossbuild_ldso /lib64/ld-linux-x86-64.so.2
++%else
++%define crossbuild_interp %{crossbuild_libdir}/ld-linux-aarch64.so.1
++%define crossbuild_ldso /lib/ld-linux-aarch64.so.1
++%endif
++ExclusiveArch: %{_arch}
+ Version: %{gcc_version}
+ Release: %{gcc_release}%{?dist}
+ # License notes for some of the less obvious ones:
+@@ -268,6 +286,7 @@
+ %if %{build_offload_amdgcn}
+ BuildRequires: llvm >= 15, lld >= 15
+ %endif
++%if !%{crossbuild_collection}
+ Requires: cpp = %{version}-%{release}
+ # Need .eh_frame ld optimizations
+ # Need proper visibility support
+@@ -315,6 +334,10 @@
+ Provides: bundled(libbacktrace)
+ Provides: bundled(libffi)
+ Provides: gcc(major) = %{gcc_major}
++%endif
++%if %{crossbuild_collection}
++AutoReqProv: no
++%endif
+ 
+ Patch0: gcc14-hack.patch
+ Patch2: gcc14-sparc-config-detection.patch
+@@ -403,6 +426,7 @@
+ The gcc package contains the GNU Compiler Collection version %{gcc_major}.
+ You'll need this package in order to compile C code.
+ 
++%if !%{crossbuild_collection}
+ %package -n libgcc
+ Summary: GCC version %{gcc_major} shared support library
+ Autoreq: false
+@@ -1180,6 +1204,42 @@
+ This package contains files from the GCC build to support running the GCC
+ testsuites that can be installed across architectures.
+ 
++%endif
++
++%if %{crossbuild_collection}
++%package -n wisteriabg-gcc-14-%{_arch}-gcc
++Summary: Collection C compiler for %{target_arch}-redhat-linux
++Requires: wisteriabg-gcc-14-%{_arch}-cpp = %{version}-%{release}
++Requires: wisteriabg-gcc-14-%{_arch}-binutils
++Requires: wisteriabg-gcc-14-%{_arch}-libgcc = %{version}-%{release}
++Requires: wisteriabg-gcc-14-%{_arch}-buildroot = %{version}-%{release}
++AutoReqProv: no
++
++%description -n wisteriabg-gcc-14-%{_arch}-gcc
++Cross gcc that runs on %{_arch} and defaults to %{target_arch}-redhat-linux.
++
++%package -n wisteriabg-gcc-14-%{_arch}-cpp
++Summary: Collection C preprocessor for %{target_arch}-redhat-linux
++AutoReqProv: no
++
++%description -n wisteriabg-gcc-14-%{_arch}-cpp
++Cross cpp for the %{target_arch} collection.
++
++%package -n wisteriabg-gcc-14-%{_arch}-libgcc
++Summary: Collection %{target_arch} libgcc
++AutoReqProv: no
++
++%description -n wisteriabg-gcc-14-%{_arch}-libgcc
++Target libgcc used by the %{target_arch} collection compiler.
++
++%package -n wisteriabg-gcc-14-%{_arch}-buildroot
++Summary: %{_arch} runtime used to execute the collection compiler
++AutoReqProv: no
++
++%description -n wisteriabg-gcc-14-%{_arch}-buildroot
++Build-architecture glibc and compiler libraries installed beside the target root.
++%endif
++
+ %prep
+ %setup -q -n gcc-%{version}-%{DATE} -a 1 -a 2 -a 3
+ %patch -P0 -p0 -b .hack~
+@@ -1272,6 +1332,7 @@
+ # This test causes fork failures, because it spawns way too many threads
+ rm -f gcc/testsuite/go.test/test/chan/goroutines.go
+ 
++%if !%{crossbuild_collection}
+ %build
+ 
+ # Undo the broken autoconf change in recent Fedora versions
+@@ -4572,6 +4633,106 @@
+ %{sysroot_prefix}/test-support
+ %{sysroot_prefix}/test-support/auto-host.h
+ 
++%endif
++
++%if %{crossbuild_collection}
++%build
++export CONFIG_SITE=NONE
++rm -rf obj-cross
++mkdir obj-cross
++cd obj-cross
++../configure \
++  --build=%{_arch}-redhat-linux \
++  --host=%{_arch}-redhat-linux \
++  --target=%{target_arch}-redhat-linux \
++%if "%{target_arch}" == "ppc64le"
++  --with-cpu-32=power9 \
++  --with-tune-32=power10 \
++  --with-cpu-64=power9 \
++  --with-tune-64=power10 \
++%endif
++%if "%{target_arch}" == "s390x"
++  --with-arch=z14 \
++  --with-tune=z16 \
++%endif
++  --prefix=%{crossbuild_prefix} \
++  --enable-languages=c \
++  --disable-bootstrap \
++  --disable-multilib \
++  --disable-nls \
++  --disable-libssp \
++  --disable-libgomp \
++  --disable-libquadmath \
++  --disable-libatomic \
++  --disable-libitm \
++  --disable-libsanitizer \
++  --disable-libstdcxx \
++  --disable-gcov \
++  --without-isl \
++  --with-system-zlib \
++  --with-sysroot=/ \
++  --with-build-sysroot=%{crossbuild_sysroot} \
++  --with-build-time-tools=%{crossbuild_prefix}/bin
++make %{?_smp_mflags}
++
++%install
++rm -rf %{buildroot}
++make -C obj-cross -j1 install DESTDIR=%{buildroot}
++install -d %{buildroot}%{crossbuild_prefix}/bin
++for t in gcc gcc-ar gcc-nm gcc-ranlib cpp gcov; do
++  if [ -e %{buildroot}%{crossbuild_prefix}/bin/%{target_arch}-redhat-linux-$t ]; then
++    ln -sfn %{target_arch}-redhat-linux-$t %{buildroot}%{crossbuild_prefix}/bin/$t
++  fi
++done
++install -d %{buildroot}%{crossbuild_root}
++cat > %{buildroot}%{crossbuild_root}/enable << EOF
++export PATH=%{crossbuild_root}/root/usr/bin\${PATH:+:\$PATH}
++export MANPATH=%{crossbuild_root}/root/usr/share/man\${MANPATH:+:\$MANPATH}
++EOF
++install -d %{buildroot}%{crossbuild_libdir}
++cp -a %{crossbuild_ldso} %{buildroot}%{crossbuild_libdir}/
++find %{buildroot}%{crossbuild_prefix} -type f -exec file {} + | awk -F: '/ELF/ {print $1}' > elf.list
++while read -r elf; do
++  ldd "$elf" | awk '/=> \// {print $3} /^\// {print $1}'
++done < elf.list | sort -u | while read -r lib; do
++  [ -e "$lib" ] || continue
++  cp -aL "$lib" %{buildroot}%{crossbuild_libdir}/
++done
++while read -r elf; do
++  if %{_bindir}/patchelf --print-interpreter "$elf" >/dev/null 2>&1; then
++    %{_bindir}/patchelf --set-interpreter %{crossbuild_interp} --set-rpath %{crossbuild_libdir} "$elf"
++  fi
++done < elf.list
++
++%files
++%{crossbuild_root}/enable
++
++%files -n wisteriabg-gcc-14-%{_arch}-gcc
++%{crossbuild_prefix}/bin/*
++%exclude %{crossbuild_prefix}/bin/cpp
++%exclude %{crossbuild_prefix}/bin/%{target_arch}-redhat-linux-cpp
++%{crossbuild_prefix}/libexec/
++%{crossbuild_prefix}/share/
++%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/include/
++%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/include-fixed/
++
++%files -n wisteriabg-gcc-14-%{_arch}-cpp
++%{crossbuild_prefix}/bin/cpp
++%{crossbuild_prefix}/bin/%{target_arch}-redhat-linux-cpp
++
++%files -n wisteriabg-gcc-14-%{_arch}-libgcc
++%{crossbuild_prefix}/%{target_arch}-redhat-linux/
++%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/crtbegin.o
++%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/crtbeginS.o
++%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/crtend.o
++%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/crtendS.o
++%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/libgcc.a
++%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/libgcc_eh.a
++
++%files -n wisteriabg-gcc-14-%{_arch}-buildroot
++%{crossbuild_libdir}
++%endif
++
+ %changelog
+ * Wed Nov 04 2026 Tomasz Kamiński <tkaminsk@redhat.com> - 14.4.1-5
+ - fix CVE-2026-114691 (RHEL-297285)

@@ -1,0 +1,113 @@
+--- binutils.spec
++++ binutils.spec
+@@ -1,4 +1,20 @@
++%{!?target_arch:%{error:target_arch must be defined}}
+
+ Summary: A GNU collection of binary utilities
+-Name: binutils%{?_with_debug:-debug}
++Name: wisteriabg-gcc-14-%{_arch}-binutils
++%global crossbuild_collection 1
++%global __brp_check_rpaths %{nil}
++%global _unpackaged_files_terminate_build 0
++%global debug_package %{nil}
++%define crossbuild_root /opt/crossbuild/%{_arch}-%{target_arch}
++%define crossbuild_prefix %{crossbuild_root}/root/usr
++%define crossbuild_libdir %{crossbuild_root}/buildroot/lib64
++%ifarch x86_64
++%define crossbuild_interp %{crossbuild_libdir}/ld-linux-x86-64.so.2
++%endif
++%ifarch aarch64
++%define crossbuild_interp %{crossbuild_libdir}/ld-linux-aarch64.so.1
++%endif
++ExclusiveArch: %{_arch}
++AutoReqProv: no
+ Version: 2.41
+@@ -498,3 +514,4 @@
++%if !%{crossbuild_collection}
+ Requires(post): %{_sbindir}/alternatives
+ Requires(preun): %{_sbindir}/alternatives
+ # We also need rm.
+@@ -508,6 +525,7 @@
+ # then update other packages as necessary.
+ Requires: binutils-gold >= %{version}
+ %endif
++%endif
+
+ # On ARM EABI systems, we do want -gnueabi to be part of the
+ # target triple.
+@@ -532,6 +550,7 @@
+
+ #----------------------------------------------------------------------------
+
++%if !%{crossbuild_collection}
+ %package devel
+ Summary: BFD and opcodes static and dynamic libraries and header files
+ Provides: binutils-static = %{version}-%{release}
+@@ -737,6 +756,8 @@
+
+ #----------------------------------------------------------------------------
+
++%endif
++
+ %prep
+ %autosetup -p1 -n binutils-%{version}
+
+@@ -784,6 +805,7 @@
+
+ #----------------------------------------------------------------------------
+
++%if !%{crossbuild_collection}
+ %build
+
+ # Building is now handled by functions which allow for both native and cross
+@@ -1658,6 +1680,50 @@
+ %endif
+
+ #----------------------------------------------------------------------------
++%endif
++
++%if %{crossbuild_collection}
++%build
++mkdir -p obj-cross
++cd obj-cross
++../configure \
++  --build=%{_arch}-redhat-linux \
++  --host=%{_arch}-redhat-linux \
++  --target=%{target_arch}-redhat-linux \
++  --prefix=%{crossbuild_prefix} \
++  --disable-nls \
++  --disable-werror \
++  --disable-gdb \
++  --disable-gprofng \
++  --disable-shared \
++  --without-debuginfod \
++  --with-sysroot=/
++make %{?_smp_mflags}
++
++%install
++rm -rf %{buildroot}
++make -C obj-cross install DESTDIR=%{buildroot}
++install -d %{buildroot}%{crossbuild_prefix}/bin
++for t in as ld ld.bfd ar nm objcopy objdump ranlib strip readelf addr2line c++filt elfedit size strings; do
++  if [ -e %{buildroot}%{crossbuild_prefix}/bin/%{target_arch}-redhat-linux-$t ]; then
++    ln -sfn %{target_arch}-redhat-linux-$t %{buildroot}%{crossbuild_prefix}/bin/$t
++  fi
++done
++find %{buildroot}%{crossbuild_prefix} -type f -exec file {} + | awk -F: '/ELF/ {print $1}' > elf.list
++while read -r elf; do
++  if %{_bindir}/patchelf --print-interpreter "$elf" >/dev/null 2>&1; then
++    %{_bindir}/patchelf --set-interpreter %{crossbuild_interp} --set-rpath %{crossbuild_libdir} "$elf"
++  fi
++done < elf.list
++
++%files
++%{crossbuild_prefix}/bin/
++%{crossbuild_prefix}/%{target_arch}-redhat-linux/
++%{crossbuild_prefix}/lib/
++%{crossbuild_prefix}/share/
++%endif
++
++
+ %changelog
+ * Mon Mar 16 2026 Nick Clifton  <nickc@redhat.com> - 2.41-66
+ - Update verification of ld.bfd install.  (RHEL-238406)

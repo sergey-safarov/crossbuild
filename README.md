@@ -1,0 +1,63 @@
+# crossbuild
+
+Cross compiler collections for Fedora 45, CentOS Stream 9, AlmaLinux 9, Rocky Linux 9, RHEL 9, CentOS Stream 10, AlmaLinux 10, Rocky Linux 10, and RHEL 10. The first pair builds on `x86_64` and targets `aarch64`. Fedora 45 also builds the `aarch64` to `x86_64` pair. CentOS Stream 9, AlmaLinux 9, Rocky Linux 9, RHEL 9, CentOS Stream 10, AlmaLinux 10, Rocky Linux 10, and RHEL 10 also build the `x86_64` to `ppc64le` and `s390x` pairs. CentOS Stream 9, AlmaLinux 9, Rocky Linux 9, RHEL 9, CentOS Stream 10, AlmaLinux 10, Rocky Linux 10, and RHEL 10 also build the `aarch64` to `x86_64`, `ppc64le`, and `s390x` pairs. Fedora 45 also builds the LLVM collection for the `x86_64` to `aarch64` pair.
+
+```bash
+gitlab-ci-local build-aarch64-x86_64 verify-aarch64-x86_64
+gitlab-ci-local build-x86_64-aarch64 verify-x86_64-aarch64
+gitlab-ci-local llvm-build-aarch64-x86_64 llvm-verify-aarch64-x86_64
+gitlab-ci-local build-el9-aarch64-x86_64 verify-el9-aarch64-x86_64
+gitlab-ci-local build-el9-ppc64le-x86_64 verify-el9-ppc64le-x86_64
+gitlab-ci-local build-el9-s390x-x86_64 verify-el9-s390x-x86_64
+gitlab-ci-local build-el9-x86_64-aarch64 verify-el9-x86_64-aarch64
+gitlab-ci-local build-el9-ppc64le-aarch64 verify-el9-ppc64le-aarch64
+gitlab-ci-local build-el9-s390x-aarch64 verify-el9-s390x-aarch64
+gitlab-ci-local build-alma9-aarch64-x86_64 verify-alma9-aarch64-x86_64
+gitlab-ci-local build-alma9-ppc64le-x86_64 verify-alma9-ppc64le-x86_64
+gitlab-ci-local build-alma9-s390x-x86_64 verify-alma9-s390x-x86_64
+gitlab-ci-local build-alma9-x86_64-aarch64 verify-alma9-x86_64-aarch64
+gitlab-ci-local build-alma9-ppc64le-aarch64 verify-alma9-ppc64le-aarch64
+gitlab-ci-local build-alma9-s390x-aarch64 verify-alma9-s390x-aarch64
+gitlab-ci-local build-rocky9-aarch64-x86_64 verify-rocky9-aarch64-x86_64
+gitlab-ci-local build-rocky9-ppc64le-x86_64 verify-rocky9-ppc64le-x86_64
+gitlab-ci-local build-rocky9-s390x-x86_64 verify-rocky9-s390x-x86_64
+gitlab-ci-local build-rocky9-x86_64-aarch64 verify-rocky9-x86_64-aarch64
+gitlab-ci-local build-rocky9-ppc64le-aarch64 verify-rocky9-ppc64le-aarch64
+gitlab-ci-local build-rocky9-s390x-aarch64 verify-rocky9-s390x-aarch64
+gitlab-ci-local --variable RHSM_USERNAME="$RHSM_USERNAME" --variable RHSM_PASSWORD="$RHSM_PASSWORD" build-rhel9-aarch64-x86_64 verify-rhel9-aarch64-x86_64
+gitlab-ci-local --variable RHSM_USERNAME="$RHSM_USERNAME" --variable RHSM_PASSWORD="$RHSM_PASSWORD" build-rhel9-ppc64le-x86_64 verify-rhel9-ppc64le-x86_64
+gitlab-ci-local --variable RHSM_USERNAME="$RHSM_USERNAME" --variable RHSM_PASSWORD="$RHSM_PASSWORD" build-rhel9-s390x-x86_64 verify-rhel9-s390x-x86_64
+gitlab-ci-local --variable RHSM_USERNAME="$RHSM_USERNAME" --variable RHSM_PASSWORD="$RHSM_PASSWORD" build-rhel9-x86_64-aarch64 verify-rhel9-x86_64-aarch64
+gitlab-ci-local --variable RHSM_USERNAME="$RHSM_USERNAME" --variable RHSM_PASSWORD="$RHSM_PASSWORD" build-rhel9-ppc64le-aarch64 verify-rhel9-ppc64le-aarch64
+gitlab-ci-local --variable RHSM_USERNAME="$RHSM_USERNAME" --variable RHSM_PASSWORD="$RHSM_PASSWORD" build-rhel9-s390x-aarch64 verify-rhel9-s390x-aarch64
+gitlab-ci-local build-el10-aarch64-x86_64 verify-el10-aarch64-x86_64
+gitlab-ci-local build-el10-ppc64le-x86_64 verify-el10-ppc64le-x86_64
+gitlab-ci-local build-el10-s390x-x86_64 verify-el10-s390x-x86_64
+gitlab-ci-local build-el10-x86_64-aarch64 verify-el10-x86_64-aarch64
+gitlab-ci-local build-el10-ppc64le-aarch64 verify-el10-ppc64le-aarch64
+gitlab-ci-local build-el10-s390x-aarch64 verify-el10-s390x-aarch64
+gitlab-ci-local build-alma10-aarch64-x86_64 verify-alma10-aarch64-x86_64
+gitlab-ci-local build-alma10-ppc64le-x86_64 verify-alma10-ppc64le-x86_64
+gitlab-ci-local build-alma10-s390x-x86_64 verify-alma10-s390x-x86_64
+gitlab-ci-local build-alma10-x86_64-aarch64 verify-alma10-x86_64-aarch64
+gitlab-ci-local build-alma10-ppc64le-aarch64 verify-alma10-ppc64le-aarch64
+gitlab-ci-local build-alma10-s390x-aarch64 verify-alma10-s390x-aarch64
+gitlab-ci-local build-rocky10-aarch64-x86_64 verify-rocky10-aarch64-x86_64
+gitlab-ci-local build-rocky10-ppc64le-x86_64 verify-rocky10-ppc64le-x86_64
+gitlab-ci-local build-rocky10-s390x-x86_64 verify-rocky10-s390x-x86_64
+gitlab-ci-local build-rocky10-x86_64-aarch64 verify-rocky10-x86_64-aarch64
+gitlab-ci-local build-rocky10-ppc64le-aarch64 verify-rocky10-ppc64le-aarch64
+gitlab-ci-local build-rocky10-s390x-aarch64 verify-rocky10-s390x-aarch64
+gitlab-ci-local --variable RHSM_USERNAME="$RHSM_USERNAME" --variable RHSM_PASSWORD="$RHSM_PASSWORD" build-rhel10-aarch64-x86_64 verify-rhel10-aarch64-x86_64
+gitlab-ci-local --variable RHSM_USERNAME="$RHSM_USERNAME" --variable RHSM_PASSWORD="$RHSM_PASSWORD" build-rhel10-ppc64le-x86_64 verify-rhel10-ppc64le-x86_64
+gitlab-ci-local --variable RHSM_USERNAME="$RHSM_USERNAME" --variable RHSM_PASSWORD="$RHSM_PASSWORD" build-rhel10-s390x-x86_64 verify-rhel10-s390x-x86_64
+gitlab-ci-local --variable RHSM_USERNAME="$RHSM_USERNAME" --variable RHSM_PASSWORD="$RHSM_PASSWORD" build-rhel10-x86_64-aarch64 verify-rhel10-x86_64-aarch64
+gitlab-ci-local --variable RHSM_USERNAME="$RHSM_USERNAME" --variable RHSM_PASSWORD="$RHSM_PASSWORD" build-rhel10-ppc64le-aarch64 verify-rhel10-ppc64le-aarch64
+gitlab-ci-local --variable RHSM_USERNAME="$RHSM_USERNAME" --variable RHSM_PASSWORD="$RHSM_PASSWORD" build-rhel10-s390x-aarch64 verify-rhel10-s390x-aarch64
+```
+
+The Fedora jobs download `gcc-16.2.1-3.fc45.src.rpm` and `binutils-2.47-1.fc45.src.rpm`. The Fedora LLVM jobs download `llvm-23.1.8-2.fc45.src.rpm`. The CentOS Stream 9 jobs download `gcc-11.5.0-17.el9.src.rpm` and `binutils-2.35.2-73.el9.src.rpm`. The AlmaLinux 9 jobs download `gcc-11.5.0-17.el9_9.alma.1.src.rpm` and `binutils-2.35.2-72.el9.src.rpm`. The Rocky Linux 9 and RHEL 9 jobs download `gcc-11.5.0-17.el9_9.src.rpm` and `binutils-2.35.2-72.el9.src.rpm`. The CentOS Stream 10 jobs download `gcc-14.4.1-5.el10.src.rpm` and `binutils-2.41-66.el10.src.rpm`. The AlmaLinux 10 jobs download `gcc-14.4.1-5.el10_3.alma.3.src.rpm` and `binutils-2.41-66.el10_3.alma.1.src.rpm`. The Rocky Linux 10 and RHEL 10 jobs download `gcc-14.4.1-5.el10_3.src.rpm` and `binutils-2.41-66.el10_3.src.rpm`. The RHEL 9 jobs register with `RHSM_USERNAME` and `RHSM_PASSWORD`, enable the RHEL 9 BaseOS, AppStream, CodeReady Linux Builder, and source repositories for the container architecture, and keep the UBI 9 repositories available for target-architecture sysroot downloads. The RHEL 10 jobs register with `RHSM_USERNAME` and `RHSM_PASSWORD`, enable the RHEL 10 BaseOS, AppStream, CodeReady Linux Builder, and source repositories for the container architecture, and keep the UBI 10 repositories available for target-architecture sysroot downloads. Verify jobs use the matching entitled RHEL repositories when the subscription includes that architecture, and otherwise install the stock compiler from UBI. CentOS Stream 9, AlmaLinux 9, Rocky Linux 9, RHEL 9, CentOS Stream 10, AlmaLinux 10, Rocky Linux 10, and RHEL 10 build `patchelf` 0.19.3 because the EPEL 10 package corrupts the collection linker. Fedora GCC packages use `wisteriabg-gcc-16-<build-arch>-*`. Fedora LLVM packages use `wisteriabg-llvm-23-<build-arch>-*`. CentOS Stream 9, AlmaLinux 9, Rocky Linux 9, and RHEL 9 GCC packages use `wisteriabg-gcc-11-<build-arch>-*`. CentOS Stream 10, AlmaLinux 10, Rocky Linux 10, and RHEL 10 GCC packages use `wisteriabg-gcc-14-<build-arch>-*`. The build arch keeps `x86_64` and `aarch64` worker packages independently versioned. Target packages use the same build-arch names, for example `wisteriabg-gcc-16-x86_64-gcc`. The target architecture stays in the output path. Distro identity stays in the RPM Release: CentOS Stream 9 keeps `.el9`, AlmaLinux 9 keeps `.el9.alma.N` from the source spec, Rocky Linux 9 and RHEL 9 keep `.el9`, CentOS Stream 10, Rocky Linux, and RHEL keep `.el10`, AlmaLinux keeps `.el10.alma.N` from the source spec. The jobs apply the matching patches in `patches/`, build the collection RPMs, install them in a target-architecture container of the same distribution, and check that the enabled compiler emits binaries for that target.
+
+GitHub Actions runs the same GCC pairs in the `gcc` workflow. Native `x86_64` and `aarch64` jobs use GitHub-hosted runners. Verify jobs for `ppc64le` and `s390x` run the target-architecture container under QEMU. RHEL jobs register with the repository secrets `RHSM_USERNAME` and `RHSM_PASSWORD`. Those RHEL jobs run on `push` and `workflow_dispatch` in the base repository.
+
+See [DESIGN.md](DESIGN.md) for architecture roles, glibc, and package names.

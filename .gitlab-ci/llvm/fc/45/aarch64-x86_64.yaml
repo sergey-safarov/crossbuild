@@ -1,0 +1,17 @@
+llvm-build-aarch64-x86_64:
+  extends: .fedora-llvm-build
+  variables:
+    TARGET_ARCH: aarch64
+    OUT_DIR: "out/llvm/fc/45/aarch64/x86_64"
+
+llvm-verify-aarch64-x86_64:
+  extends: .fedora-llvm-verify
+  image:
+    name: fedora:45
+    docker:
+      platform: linux/arm64
+  needs:
+    - llvm-build-aarch64-x86_64
+  variables:
+    TARGET_ARCH: aarch64
+    OUT_DIR: "out/llvm/fc/45/aarch64/x86_64"

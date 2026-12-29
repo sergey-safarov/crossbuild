@@ -1,0 +1,17 @@
+build-el10-aarch64-x86_64:
+  extends: .el10-build
+  variables:
+    TARGET_ARCH: aarch64
+    OUT_DIR: "out/el/10/aarch64/x86_64"
+
+verify-el10-aarch64-x86_64:
+  extends: .el10-verify
+  image:
+    name: quay.io/centos/centos:stream10
+    docker:
+      platform: linux/arm64
+  needs:
+    - build-el10-aarch64-x86_64
+  variables:
+    TARGET_ARCH: aarch64
+    OUT_DIR: "out/el/10/aarch64/x86_64"

@@ -1,0 +1,28 @@
+build-rhel10-s390x-aarch64:
+  extends:
+    - .el10-build
+    - .rhel10-subscribe
+  image:
+    name: registry.access.redhat.com/ubi10/ubi:10.3
+    docker:
+      platform: linux/arm64
+  variables:
+    BUILD_ARCH: aarch64
+    TARGET_ARCH: s390x
+    OUT_DIR: "out/rhel/10/s390x/aarch64"
+    RHSM_REQUIRED_REPOS: "true"
+
+verify-rhel10-s390x-aarch64:
+  extends:
+    - .el10-verify
+    - .rhel10-subscribe
+  image:
+    name: registry.access.redhat.com/ubi10/ubi:10.3
+    docker:
+      platform: linux/s390x
+  needs:
+    - build-rhel10-s390x-aarch64
+  variables:
+    BUILD_ARCH: aarch64
+    TARGET_ARCH: s390x
+    OUT_DIR: "out/rhel/10/s390x/aarch64"

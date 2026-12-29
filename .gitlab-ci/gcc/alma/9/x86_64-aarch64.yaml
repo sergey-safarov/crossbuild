@@ -1,0 +1,23 @@
+build-alma9-x86_64-aarch64:
+  extends: .el9-build
+  image:
+    name: almalinux:9
+    docker:
+      platform: linux/arm64
+  variables:
+    BUILD_ARCH: aarch64
+    TARGET_ARCH: x86_64
+    OUT_DIR: "out/alma/9/x86_64/aarch64"
+
+verify-alma9-x86_64-aarch64:
+  extends: .el9-verify
+  image:
+    name: almalinux:9
+    docker:
+      platform: linux/amd64
+  needs:
+    - build-alma9-x86_64-aarch64
+  variables:
+    BUILD_ARCH: aarch64
+    TARGET_ARCH: x86_64
+    OUT_DIR: "out/alma/9/x86_64/aarch64"

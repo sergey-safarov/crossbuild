@@ -1,0 +1,17 @@
+build-el9-aarch64-x86_64:
+  extends: .el9-build
+  variables:
+    TARGET_ARCH: aarch64
+    OUT_DIR: "out/el/9/aarch64/x86_64"
+
+verify-el9-aarch64-x86_64:
+  extends: .el9-verify
+  image:
+    name: quay.io/centos/centos:stream9
+    docker:
+      platform: linux/arm64
+  needs:
+    - build-el9-aarch64-x86_64
+  variables:
+    TARGET_ARCH: aarch64
+    OUT_DIR: "out/el/9/aarch64/x86_64"

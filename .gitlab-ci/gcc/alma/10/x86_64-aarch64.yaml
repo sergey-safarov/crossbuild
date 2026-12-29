@@ -1,0 +1,23 @@
+build-alma10-x86_64-aarch64:
+  extends: .el10-build
+  image:
+    name: almalinux:10
+    docker:
+      platform: linux/arm64
+  variables:
+    BUILD_ARCH: aarch64
+    TARGET_ARCH: x86_64
+    OUT_DIR: "out/alma/10/x86_64/aarch64"
+
+verify-alma10-x86_64-aarch64:
+  extends: .el10-verify
+  image:
+    name: almalinux:10
+    docker:
+      platform: linux/amd64
+  needs:
+    - build-alma10-x86_64-aarch64
+  variables:
+    BUILD_ARCH: aarch64
+    TARGET_ARCH: x86_64
+    OUT_DIR: "out/alma/10/x86_64/aarch64"

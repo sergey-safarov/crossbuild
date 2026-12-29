@@ -1,0 +1,26 @@
+build-rhel10-aarch64-x86_64:
+  extends:
+    - .el10-build
+    - .rhel10-subscribe
+  image:
+    name: registry.access.redhat.com/ubi10/ubi:10.3
+    docker:
+      platform: linux/amd64
+  variables:
+    TARGET_ARCH: aarch64
+    OUT_DIR: "out/rhel/10/aarch64/x86_64"
+    RHSM_REQUIRED_REPOS: "true"
+
+verify-rhel10-aarch64-x86_64:
+  extends:
+    - .el10-verify
+    - .rhel10-subscribe
+  image:
+    name: registry.access.redhat.com/ubi10/ubi:10.3
+    docker:
+      platform: linux/arm64
+  needs:
+    - build-rhel10-aarch64-x86_64
+  variables:
+    TARGET_ARCH: aarch64
+    OUT_DIR: "out/rhel/10/aarch64/x86_64"

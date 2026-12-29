@@ -1,0 +1,17 @@
+build-aarch64-x86_64:
+  extends: .fedora-build
+  variables:
+    TARGET_ARCH: aarch64
+    OUT_DIR: "out/fc/45/aarch64/x86_64"
+
+verify-aarch64-x86_64:
+  extends: .fedora-verify
+  image:
+    name: fedora:45
+    docker:
+      platform: linux/arm64
+  needs:
+    - build-aarch64-x86_64
+  variables:
+    TARGET_ARCH: aarch64
+    OUT_DIR: "out/fc/45/aarch64/x86_64"

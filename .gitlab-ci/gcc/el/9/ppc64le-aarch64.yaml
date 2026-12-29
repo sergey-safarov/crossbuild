@@ -1,0 +1,23 @@
+build-el9-ppc64le-aarch64:
+  extends: .el9-build
+  image:
+    name: quay.io/centos/centos:stream9
+    docker:
+      platform: linux/arm64
+  variables:
+    BUILD_ARCH: aarch64
+    TARGET_ARCH: ppc64le
+    OUT_DIR: "out/el/9/ppc64le/aarch64"
+
+verify-el9-ppc64le-aarch64:
+  extends: .el9-verify
+  image:
+    name: quay.io/centos/centos:stream9
+    docker:
+      platform: linux/ppc64le
+  needs:
+    - build-el9-ppc64le-aarch64
+  variables:
+    BUILD_ARCH: aarch64
+    TARGET_ARCH: ppc64le
+    OUT_DIR: "out/el/9/ppc64le/aarch64"

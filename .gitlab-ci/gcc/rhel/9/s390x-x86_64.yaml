@@ -1,0 +1,26 @@
+build-rhel9-s390x-x86_64:
+  extends:
+    - .el9-build
+    - .rhel9-subscribe
+  image:
+    name: registry.access.redhat.com/ubi9/ubi:9.9
+    docker:
+      platform: linux/amd64
+  variables:
+    TARGET_ARCH: s390x
+    OUT_DIR: "out/rhel/9/s390x/x86_64"
+    RHSM_REQUIRED_REPOS: "true"
+
+verify-rhel9-s390x-x86_64:
+  extends:
+    - .el9-verify
+    - .rhel9-subscribe
+  image:
+    name: registry.access.redhat.com/ubi9/ubi:9.9
+    docker:
+      platform: linux/s390x
+  needs:
+    - build-rhel9-s390x-x86_64
+  variables:
+    TARGET_ARCH: s390x
+    OUT_DIR: "out/rhel/9/s390x/x86_64"

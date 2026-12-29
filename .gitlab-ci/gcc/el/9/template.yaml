@@ -48,7 +48,7 @@
       mkdir -p srpm "$OUT_DIR" /tmp/sysroot-rpms "$sysroot"
       dnf clean all
       dnf -y download --forcearch="$TARGET_ARCH" --destdir=/tmp/sysroot-rpms glibc glibc-devel kernel-headers libgcc
-      if dnf -q --forcearch="$TARGET_ARCH" list --available "glibc-headers.${TARGET_ARCH}" >/dev/null; then
+      if [ -n "$(dnf -q --forcearch="$TARGET_ARCH" repoquery --available --qf '%{name}' "glibc-headers.${TARGET_ARCH}" || true)" ]; then
         dnf -y download --forcearch="$TARGET_ARCH" --destdir=/tmp/sysroot-rpms glibc-headers
       fi
       find /tmp/sysroot-rpms -maxdepth 1 -type f -name '*.rpm' ! -name "*.${TARGET_ARCH}.rpm" ! -name '*.noarch.rpm' -delete

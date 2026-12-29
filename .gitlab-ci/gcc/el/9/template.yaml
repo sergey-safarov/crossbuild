@@ -47,7 +47,7 @@
       sysroot="/usr/${TARGET_ARCH}-redhat-linux/sys-root/el9"
       mkdir -p srpm "$OUT_DIR" /tmp/sysroot-rpms "$sysroot"
       dnf clean all
-      dnf -y download --forcearch="$TARGET_ARCH" --destdir=/tmp/sysroot-rpms glibc glibc-devel kernel-headers libgcc
+      dnf -y download --forcearch="$TARGET_ARCH" --destdir=/tmp/sysroot-rpms glibc glibc-devel glibc-headers kernel-headers libgcc
       find /tmp/sysroot-rpms -maxdepth 1 -type f -name '*.rpm' ! -name "*.${TARGET_ARCH}.rpm" ! -name '*.noarch.rpm' -delete
       for rpm in /tmp/sysroot-rpms/*.rpm; do
         rpm2cpio "$rpm" | (cd "$sysroot" && cpio -idmu --quiet)

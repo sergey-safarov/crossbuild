@@ -1,0 +1,6 @@
+.gitlab-ci-local/
+out/
+rpmbuild/
+srpm/
+*.src.rpm
+graphify-out/

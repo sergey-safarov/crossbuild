@@ -48,7 +48,7 @@ install_toolset() {
 
 # Enable the collection and check the host tools, triplet, and a hello binary.
 verify_toolchain() {
-  . "/opt/crossbuild/${BUILD_ARCH}-${TARGET_ARCH}/enable"
+  . "/opt/crossbuild/${TARGET_ARCH}-${BUILD_ARCH}/enable"
   file /usr/bin/gcc | grep -q "$build_file"
   file -L "$(command -v gcc)" | grep -q "$build_file"
   file -L "$(command -v as)" | grep -q "$build_file"

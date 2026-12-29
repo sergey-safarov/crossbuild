@@ -53,7 +53,7 @@
       file -L /usr/bin/clang | grep -q "$target_file"
       rpm -Uvh --ignorearch --nosignature --nodigest "$OUT_DIR"/"${toolset}"-*.rpm
       file -L /usr/bin/clang | grep -q "$target_file"
-      . "/opt/crossbuild/llvm/${BUILD_ARCH}-${TARGET_ARCH}/enable"
+      . "/opt/crossbuild/llvm/${TARGET_ARCH}-${BUILD_ARCH}/enable"
       file -L /usr/bin/clang | grep -q "$target_file"
       file -L "$(command -v clang)" | grep -q "$build_file"
       file -L "$(command -v ld)" | grep -q "$build_file"

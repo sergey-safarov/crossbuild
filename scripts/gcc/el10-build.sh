@@ -146,7 +146,7 @@ build_gcc() {
 
 main() {
   check_pair
-  pair="${BUILD_ARCH}-${TARGET_ARCH}"
+  pair="${TARGET_ARCH}-${BUILD_ARCH}"
   toolset="wisteriabg-gcc-14-${BUILD_ARCH}"
   target_pkg="${toolset}"
   target_linker="$(get_target_linker)"

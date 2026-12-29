@@ -16,7 +16,7 @@
 +%global __brp_check_rpaths %{nil}
 +%global debug_package %{nil}
 +%global _unpackaged_files_terminate_build 0
-+%define crossbuild_root /opt/crossbuild/%{_arch}-%{target_arch}
++%define crossbuild_root /opt/crossbuild/%{target_arch}-%{_arch}
 +%define crossbuild_prefix %{crossbuild_root}/root/usr
 +%define crossbuild_sysroot /usr/%{target_arch}-redhat-linux/sys-root/el9
 +%define crossbuild_libdir %{crossbuild_root}/buildroot/lib64
@@ -47,13 +47,13 @@
 +%if %{crossbuild_collection}
 +AutoReqProv: no
 +%endif
- 
+
  Patch0: gcc11-hack.patch
  Patch2: gcc11-sparc-config-detection.patch
 @@ -402,6 +425,7 @@
  The gcc package contains the GNU Compiler Collection version 11.
  You'll need this package in order to compile C code.
- 
+
 +%if !%{crossbuild_collection}
  %package -n libgcc
  Summary: GCC version 11 shared support library
@@ -61,7 +61,7 @@
 @@ -988,6 +1012,42 @@
  production.  Generated binary artifacts contain binary annotations that
  mark them as cross compiled.
- 
+
 +%endif
 +
 +%if %{crossbuild_collection}
@@ -104,15 +104,15 @@
 @@ -1131,6 +1191,7 @@
  rm -f libstdc++-v3/testsuite/30_threads/future/members/poll.cc
  %endif
- 
+
 +%if !%{crossbuild_collection}
  %build
- 
+
  # Undo the broken autoconf change in recent Fedora versions
 @@ -3884,6 +3945,107 @@
  %dnl build_cross
  %endif
- 
+
 +%endif
 +
 +%if %{crossbuild_collection}

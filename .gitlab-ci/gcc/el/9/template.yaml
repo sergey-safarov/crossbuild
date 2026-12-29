@@ -14,7 +14,7 @@
         echo "native pair ${BUILD_ARCH}-${TARGET_ARCH} uses the stock compiler" >&2
         exit 1
       fi
-      pair="${BUILD_ARCH}-${TARGET_ARCH}"
+      pair="${TARGET_ARCH}-${BUILD_ARCH}"
       toolset="wisteriabg-gcc-11-${BUILD_ARCH}"
       target_pkg="${toolset}"
       case "$TARGET_ARCH" in
@@ -152,7 +152,7 @@
       file /usr/bin/gcc | grep -q "$build_file"
       rpm -Uvh --ignorearch --nosignature --nodigest "$OUT_DIR"/"${toolset}"-*.rpm
       file /usr/bin/gcc | grep -q "$build_file"
-      . "/opt/crossbuild/${BUILD_ARCH}-${TARGET_ARCH}/enable"
+      . "/opt/crossbuild/${TARGET_ARCH}-${BUILD_ARCH}/enable"
       file /usr/bin/gcc | grep -q "$build_file"
       file -L "$(command -v gcc)" | grep -q "$build_file"
       file -L "$(command -v as)" | grep -q "$build_file"

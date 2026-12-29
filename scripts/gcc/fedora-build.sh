@@ -79,7 +79,7 @@ build_gcc() {
 
 main() {
   check_pair
-  pair="${BUILD_ARCH}-${TARGET_ARCH}"
+  pair="${TARGET_ARCH}-${BUILD_ARCH}"
   toolset="wisteriabg-gcc-16-${BUILD_ARCH}"
   target_pkg="${toolset}"
   build_linker="$(get_build_linker)"

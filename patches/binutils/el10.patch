@@ -10,7 +10,7 @@
 +%global __brp_check_rpaths %{nil}
 +%global _unpackaged_files_terminate_build 0
 +%global debug_package %{nil}
-+%define crossbuild_root /opt/crossbuild/%{_arch}-%{target_arch}
++%define crossbuild_root /opt/crossbuild/%{target_arch}-%{_arch}
 +%define crossbuild_prefix %{crossbuild_root}/root/usr
 +%define crossbuild_libdir %{crossbuild_root}/buildroot/lib64
 +%ifarch x86_64

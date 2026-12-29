@@ -16,7 +16,7 @@
 +%global __brp_check_rpaths %{nil}
 +%global debug_package %{nil}
 +%global _unpackaged_files_terminate_build 0
-+%define crossbuild_root /opt/crossbuild/%{_arch}-%{target_arch}
++%define crossbuild_root /opt/crossbuild/%{target_arch}-%{_arch}
 +%define crossbuild_prefix %{crossbuild_root}/root/usr
 +%define crossbuild_sysroot /usr/%{target_arch}-redhat-linux/sys-root/fc45
 +%define crossbuild_libdir %{crossbuild_root}/buildroot/lib64
@@ -47,13 +47,13 @@
 +%if %{crossbuild_collection}
 +AutoReqProv: no
 +%endif
- 
+
  Patch0: gcc16-hack.patch
  Patch2: gcc16-sparc-config-detection.patch
 @@ -387,7 +410,7 @@
  %global gcc_target_platform %{_target_platform}
  %endif
- 
+
 -%if %{build_go}
 +%if %{build_go} && !%{crossbuild_collection}
  # Avoid stripping these libraries and binaries.
@@ -62,7 +62,7 @@
 @@ -412,6 +435,7 @@
  The gcc package contains the GNU Compiler Collection version %{gcc_major}.
  You'll need this package in order to compile C code.
- 
+
 +%if !%{crossbuild_collection}
  %package -n libgcc
  Summary: GCC version %{gcc_major} shared support library
@@ -70,7 +70,7 @@
 @@ -1306,6 +1330,42 @@
  This package contains files from the GCC build to support running the GCC
  testsuites that can be installed across architectures.
- 
+
 +%endif
 +
 +%if %{crossbuild_collection}
@@ -113,15 +113,15 @@
 @@ -1363,6 +1423,7 @@
  # This test causes fork failures, because it spawns way too many threads
  rm -f gcc/testsuite/go.test/test/chan/goroutines.go
- 
+
 +%if !%{crossbuild_collection}
  %build
- 
+
  # Undo the broken autoconf change in recent Fedora versions
 @@ -5176,6 +5237,96 @@
  %dnl build_cross
  %endif
- 
+
 +%endif
 +
 +%if %{crossbuild_collection}

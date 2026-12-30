@@ -97,7 +97,7 @@ Two `libgcc` copies exist: x86_64 `libgcc` for the compiler process, from the bu
 
 The LLVM collection follows the same use-container model as GCC. The aarch64 container runs under qemu. Collection `clang` and `lld` are build-architecture binaries. The LLVM collection is rebuilt once per build/target pair.
 
-First pair: build `x86_64`, target `aarch64`, C with `clang` and `lld`. The later Fedora pair and the CentOS, Rocky, AlmaLinux, and RHEL rebuilds stay unbuilt until this pair passes.
+First pair: build `x86_64`, target `aarch64`, C with `clang` and `lld`. That pair passed. The GitHub Actions `llvm` workflow adds the Fedora 45 `aarch64` to `x86_64` pair and the CentOS Stream 10 pairs from `x86_64` and `aarch64` to `ppc64le`. Fedora LLVM stays limited to `x86_64` and `aarch64`. CentOS Stream 9, Rocky Linux, AlmaLinux, and RHEL follow later.
 
 Stock Fedora `clang` already contains the aarch64 backend. The collection still rebuilds LLVM because the stock compiler runs as the container architecture, its compiler-rt builtins are for that architecture, and after enable plain `clang` must default to the pair target.
 
@@ -120,9 +120,14 @@ The LLVM prefix stays separate from the GCC prefix, so the LLVM enable script do
 ## LLVM source RPM
 
 - `llvm-23.1.8-2.fc45.src.rpm`
+- `llvm-23.1.3-1.el10.src.rpm`
 
 That source RPM builds `llvm`, `clang`, `lld`, and `compiler-rt`. Project changes apply only from `patches/llvm/`. The collection patch turns off the spec `fastclang` extras, the test suite, PGO, and LTO.
 
 The patched spec builds host `clang` and `lld` with default target `aarch64-redhat-linux` and `LLVM_TARGETS_TO_BUILD` set to `AArch64`, then builds aarch64 `compiler-rt` with that `clang`. A clang config file sets `--target`, `-fuse-ld=lld`, and the target compiler-rt resource directory. Distro clang uses libgcc for unwind. The aarch64 sysroot and the verify container supply that libgcc.
 
 Build-architecture glibc and compiler libraries are packaged as `wisteriabg-llvm-23-x86_64-buildroot` under `/opt/crossbuild/llvm/x86_64-aarch64/buildroot`.
+
+Fedora 45 and CentOS Stream 10 share `patches/llvm/llvm23.patch`. CentOS Stream 10 has no packaged sysroot, so its build script unpacks the target `glibc`, `glibc-devel`, `kernel-headers`, and `libgcc` RPMs into `/usr/<target-arch>-redhat-linux/sys-root/el10/`.
+
+For `ppc64le`, the collection uses the `PowerPC` backend, the IEEE 128-bit `long double` ABI, and the EL10 CPU baseline `-mcpu=power9 -mtune=power10`. `compiler-rt` builds as `powerpc64le-redhat-linux`, and its output moves to `ppc64le-redhat-linux`, where `clang` looks for it.

@@ -52,7 +52,6 @@ verify_toolchain() {
   printf 'int main(void){return 0;}\n' > hello.c
   clang hello.c -o hello
   file hello | grep -q "$target_file"
-  file -L "$(command -v clang)" | grep -vq "ARM aarch64"
 }
 
 main() {

@@ -1,0 +1,30 @@
+name: llvm
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  llvm:
+    name: ${{ matrix.id }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {id: aarch64-x86_64, family: fedora, image: "fedora:45", build_arch: x86_64, target_arch: aarch64, out_dir: "out/llvm/fc/45/aarch64/x86_64"}
+          - {id: x86_64-aarch64, family: fedora, image: "fedora:45", build_arch: aarch64, target_arch: x86_64, out_dir: "out/llvm/fc/45/x86_64/aarch64"}
+          - {id: el10-ppc64le-x86_64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/llvm/el/10/ppc64le/x86_64"}
+          - {id: el10-ppc64le-aarch64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/llvm/el/10/ppc64le/aarch64"}
+    uses: ./.github/workflows/llvm-pair.yml
+    with:
+      id: ${{ matrix.id }}
+      family: ${{ matrix.family }}
+      image: ${{ matrix.image }}
+      build_arch: ${{ matrix.build_arch }}
+      target_arch: ${{ matrix.target_arch }}
+      out_dir: ${{ matrix.out_dir }}

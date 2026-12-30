@@ -29,10 +29,10 @@ download_srpm() {
   test -f srpm/llvm-*.src.rpm || dnf -y download --source --destdir=srpm llvm
 }
 
-# Install the source RPM and apply the Fedora 45 cross-build spec patch.
+# Install the source RPM and apply the shared cross-build spec patch.
 unpack_and_patch() {
   rpm -i srpm/llvm-*.src.rpm
-  patch -p0 "$HOME/rpmbuild/SPECS/llvm.spec" < "patches/llvm/fc45.patch"
+  patch -p0 "$HOME/rpmbuild/SPECS/llvm.spec" < "patches/llvm/llvm23.patch"
 }
 
 # Build the cross LLVM RPMs and copy them to OUT_DIR.

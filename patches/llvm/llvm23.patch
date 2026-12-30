@@ -1,5 +1,3 @@
---- llvm.spec	2026-12-28 19:07:57.720039319 +0200
-+++ llvm.spec	2026-12-28 21:36:01.481084342 +0200
 @@ -9,6 +9,8 @@
  ## END: Set by rpmautospec
 
@@ -18,7 +16,7 @@
  %if %{with fastclang}
  %define bcond_override_default_lldb 0
  %define bcond_override_default_offload 0
-@@ -499,7 +501,37 @@
+@@ -499,7 +501,55 @@
 
  #region packages
  #region main package
@@ -32,7 +30,17 @@
 +%global _lto_cflags %{nil}
 +%define crossbuild_root /opt/crossbuild/llvm/%{target_arch}-%{_arch}
 +%define crossbuild_prefix %{crossbuild_root}/root/usr
-+%define crossbuild_sysroot /usr/%{target_arch}-redhat-linux/sys-root/fc45
++# The same patch serves Fedora 45 and EL10.
++%if 0%{?rhel}
++%global crossbuild_dist el%{rhel}
++%else
++%global crossbuild_dist fc45
++%endif
++%define crossbuild_sysroot /usr/%{target_arch}-redhat-linux/sys-root/%{crossbuild_dist}
++# compiler-rt only knows the canonical powerpc64le spelling.
++%global crossbuild_rt_triple %{target_arch}-redhat-linux
++%global crossbuild_cpu_flags %{nil}
++%global crossbuild_ieee_ldouble OFF
 +%define crossbuild_libdir %{crossbuild_root}/buildroot/lib64
 +%if "%{_arch}" == "x86_64"
 +%define crossbuild_interp %{crossbuild_libdir}/ld-linux-x86-64.so.2
@@ -47,6 +55,14 @@
 +%global crossbuild_llvm_target AArch64
 +%elif "%{target_arch}" == "ppc64le"
 +%global crossbuild_llvm_target PowerPC
++%global crossbuild_rt_triple powerpc64le-redhat-linux
++# Match the long double ABI and CPU baseline of the distro compiler.
++%if 0%{?fedora} || 0%{?rhel} > 9
++%global crossbuild_ieee_ldouble ON
++%endif
++%if 0%{?rhel} >= 10
++%global crossbuild_cpu_flags -mcpu=power9 -mtune=power10
++%endif
 +%elif "%{target_arch}" == "s390x"
 +%global crossbuild_llvm_target SystemZ
 +%else
@@ -57,7 +73,7 @@
  Version:	%{maj_ver}.%{min_ver}.%{patch_ver}%{?rc_ver:~%{rc_ver}}%{?llvm_snapshot_version_suffix:~%{llvm_snapshot_version_suffix}}
  %if 0%{?rhel} == 8
  Release:	1%{?dist}
-@@ -801,9 +833,11 @@
+@@ -801,9 +851,11 @@
  %global py_reproducible_pyc_path %{buildroot}%{python3_sitelib}
  %endif
 
@@ -69,7 +85,7 @@
 
  %description
  LLVM is a compiler infrastructure designed for compile-time, link-time,
-@@ -812,6 +846,7 @@
+@@ -812,6 +864,7 @@
  tools as well as libraries with equivalent functionality.
  #endregion main package
 
@@ -77,7 +93,7 @@
  #region LLVM lit package
  %if %{with python_lit}
  %package -n python%{python3_pkgversion}-lit
-@@ -1468,6 +1503,41 @@
+@@ -1468,6 +1521,41 @@
  %endif
  #endregion libclc packages
  #endregion packages
@@ -119,7 +135,7 @@
 
  #region prep
  %prep
-@@ -1587,6 +1657,7 @@
+@@ -1587,6 +1675,7 @@
  %endif
  #endregion python buildrequires
 
@@ -127,7 +143,7 @@
  #region build
  %build
  # TODO(kkleine): In clang we had this %ifarch s390 s390x aarch64 %ix86 ppc64le
-@@ -3242,6 +3313,120 @@
+@@ -3242,6 +3331,126 @@
  fi
  %endif
  #endregion misc
@@ -165,6 +181,7 @@
 +  -DLLVM_ENABLE_LIBXML2=OFF \
 +  -DCLANG_DEFAULT_UNWINDLIB=libgcc \
 +  -DCLANG_DEFAULT_RTLIB=compiler-rt \
++  -DPPC_LINUX_DEFAULT_IEEELONGDOUBLE=%{crossbuild_ieee_ldouble} \
 +  -DLLVM_ENABLE_LLD=ON \
 +  -DLLVM_PARALLEL_LINK_JOBS=1 \
 +  -DLLVM_RAM_PER_COMPILE_JOB=1536 \
@@ -176,14 +193,14 @@
 +  -DCMAKE_C_COMPILER="$PWD/stage1/bin/clang" \
 +  -DCMAKE_CXX_COMPILER="$PWD/stage1/bin/clang++" \
 +  -DCMAKE_ASM_COMPILER="$PWD/stage1/bin/clang" \
-+  -DCMAKE_C_COMPILER_TARGET=%{target_arch}-redhat-linux \
-+  -DCMAKE_CXX_COMPILER_TARGET=%{target_arch}-redhat-linux \
-+  -DCMAKE_ASM_COMPILER_TARGET=%{target_arch}-redhat-linux \
++  -DCMAKE_C_COMPILER_TARGET=%{crossbuild_rt_triple} \
++  -DCMAKE_CXX_COMPILER_TARGET=%{crossbuild_rt_triple} \
++  -DCMAKE_ASM_COMPILER_TARGET=%{crossbuild_rt_triple} \
 +  -DCMAKE_SYSROOT=%{crossbuild_sysroot} \
 +  -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
-+  -DCMAKE_C_FLAGS="--sysroot=%{crossbuild_sysroot}" \
-+  -DCMAKE_CXX_FLAGS="--sysroot=%{crossbuild_sysroot}" \
-+  -DCMAKE_ASM_FLAGS="--sysroot=%{crossbuild_sysroot}" \
++  -DCMAKE_C_FLAGS="--sysroot=%{crossbuild_sysroot} %{crossbuild_cpu_flags}" \
++  -DCMAKE_CXX_FLAGS="--sysroot=%{crossbuild_sysroot} %{crossbuild_cpu_flags}" \
++  -DCMAKE_ASM_FLAGS="--sysroot=%{crossbuild_sysroot} %{crossbuild_cpu_flags}" \
 +  -DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON \
 +  -DCOMPILER_RT_BUILD_BUILTINS=ON \
 +  -DCOMPILER_RT_BUILD_SANITIZERS=OFF \
@@ -204,15 +221,20 @@
 +rm -rf %{buildroot}
 +DESTDIR=%{buildroot} ninja -C stage1 install
 +DESTDIR=%{buildroot} ninja -C stage2 install
-+if [ -d %{buildroot}%{crossbuild_prefix}/lib/%{target_arch}-redhat-linux ]; then
++if [ -d %{buildroot}%{crossbuild_prefix}/lib/%{crossbuild_rt_triple} ]; then
 +  install -d %{buildroot}%{crossbuild_prefix}/lib/clang/%{maj_ver}/lib
-+  mv %{buildroot}%{crossbuild_prefix}/lib/%{target_arch}-redhat-linux %{buildroot}%{crossbuild_prefix}/lib/clang/%{maj_ver}/lib/
++  mv %{buildroot}%{crossbuild_prefix}/lib/%{crossbuild_rt_triple} %{buildroot}%{crossbuild_prefix}/lib/clang/%{maj_ver}/lib/
 +fi
++%if "%{crossbuild_rt_triple}" != "%{target_arch}-redhat-linux"
++# clang looks for the runtime under its own spelling of the triple.
++mv %{buildroot}%{crossbuild_prefix}/lib/clang/%{maj_ver}/lib/%{crossbuild_rt_triple} %{buildroot}%{crossbuild_prefix}/lib/clang/%{maj_ver}/lib/%{target_arch}-redhat-linux
++%endif
 +install -d %{buildroot}%{crossbuild_prefix}/bin
 +ln -sfn clang %{buildroot}%{crossbuild_prefix}/bin/cc
 +ln -sfn ld.lld %{buildroot}%{crossbuild_prefix}/bin/ld
 +cat > %{buildroot}%{crossbuild_prefix}/bin/clang.cfg << EOF
 +--target=%{target_arch}-redhat-linux
++%{crossbuild_cpu_flags}
 +--sysroot=/
 +-fuse-ld=lld
 +-resource-dir=%{crossbuild_prefix}/lib/clang/%{maj_ver}
@@ -248,7 +270,7 @@
 
  #region files
  %define expand_bins() %{lua:
-@@ -3284,6 +3469,7 @@
+@@ -3284,6 +3493,7 @@
  %define expand_includes() %{expand_generic -d %{_includedir} -i %{install_includedir} %*}
  %define expand_datas() %{expand_generic -d %{_datadir} -i %{install_datadir} %*}
 
@@ -256,7 +278,7 @@
  #region LLVM lit files
  %if %{with python_lit}
  %files -n python%{python3_pkgversion}-lit
-@@ -4129,6 +4315,40 @@
+@@ -4129,6 +4339,40 @@
  #endregion polly files
 
  #endregion files

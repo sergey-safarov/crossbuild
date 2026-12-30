@@ -112,7 +112,7 @@ build_llvm() {
 
 main() {
   check_pair
-  toolset="wisteriabg-llvm-23-${BUILD_ARCH}"
+  toolset="wisteriabg-llvm-23"
   target_linker="$(get_target_linker)"
   sysroot="/usr/${TARGET_ARCH}-redhat-linux/sys-root/el10"
 

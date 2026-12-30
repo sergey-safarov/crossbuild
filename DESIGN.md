@@ -112,14 +112,14 @@ Stock Fedora `clang` already contains the aarch64 backend. The collection still 
 
 ## LLVM packages
 
-Fedora 45 LLVM packages use `wisteriabg-llvm-23-<build-arch>`. The target architecture stays in the output path `out/llvm/<dist_name>/<dist_release>/<target-arch>/<build-arch>/` and in the install prefix.
+LLVM packages use `wisteriabg-llvm-23-<component>`. The build arch appears only as the RPM `Arch`, for example `wisteriabg-llvm-23-clang-23.1.8-2.fc45.x86_64.rpm`. The target architecture stays in the output path `out/llvm/<dist_name>/<dist_release>/<target-arch>/<build-arch>/` and in the install prefix.
 
-- `wisteriabg-llvm-23-x86_64-runtime`
-- `wisteriabg-llvm-23-x86_64-clang`
-- `wisteriabg-llvm-23-x86_64-clang-analyzer`
-- `wisteriabg-llvm-23-x86_64-lld`
-- `wisteriabg-llvm-23-x86_64-compiler-rt`
-- `wisteriabg-llvm-23-x86_64-buildroot`
+- `wisteriabg-llvm-23-runtime`
+- `wisteriabg-llvm-23-clang`
+- `wisteriabg-llvm-23-clang-analyzer`
+- `wisteriabg-llvm-23-lld`
+- `wisteriabg-llvm-23-compiler-rt`
+- `wisteriabg-llvm-23-buildroot`
 
 - Install prefix: `/opt/crossbuild/llvm/aarch64-x86_64/root/usr/bin/clang`
 - Enable script: `/opt/crossbuild/llvm/aarch64-x86_64/enable`
@@ -136,7 +136,7 @@ That source RPM builds `llvm`, `clang`, `lld`, and `compiler-rt`. Project change
 
 The patched spec builds host `clang` and `lld` with default target `aarch64-redhat-linux` and `LLVM_TARGETS_TO_BUILD` set to `AArch64`, then builds aarch64 `compiler-rt` with that `clang`. A clang config file sets `--target`, `-fuse-ld=lld`, and the target compiler-rt resource directory. Distro clang uses libgcc for unwind. The aarch64 sysroot and the verify container supply that libgcc.
 
-Build-architecture glibc and compiler libraries are packaged as `wisteriabg-llvm-23-x86_64-buildroot` under `/opt/crossbuild/llvm/aarch64-x86_64/buildroot`.
+Build-architecture glibc and compiler libraries are packaged as `wisteriabg-llvm-23-buildroot` under `/opt/crossbuild/llvm/aarch64-x86_64/buildroot`.
 
 Fedora 45 and CentOS Stream 10 share `patches/llvm/llvm23.patch`. CentOS Stream 10 has no packaged sysroot, so its build script unpacks the target `glibc`, `glibc-devel`, `kernel-headers`, and `libgcc` RPMs into `/usr/<target-arch>-redhat-linux/sys-root/el10/`.
 

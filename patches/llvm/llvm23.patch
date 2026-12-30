@@ -21,7 +21,7 @@
  #region packages
  #region main package
 -Name:		%{pkg_name_llvm}
-+Name:		wisteriabg-llvm-23-%{_arch}-runtime
++Name:		wisteriabg-llvm-23-runtime
 +%global __brp_check_rpaths %{nil}
 +%global debug_package %{nil}
 +%global __os_install_post %{nil}
@@ -100,44 +100,44 @@
 +%endif
 +
 +%if %{crossbuild_collection}
-+%package -n wisteriabg-llvm-23-%{_arch}-clang
++%package -n wisteriabg-llvm-23-clang
 +Summary:	Collection C compiler for %{target_arch}-redhat-linux
-+Requires:	wisteriabg-llvm-23-%{_arch}-lld = %{version}-%{release}
-+Requires:	wisteriabg-llvm-23-%{_arch}-compiler-rt = %{version}-%{release}
-+Requires:	wisteriabg-llvm-23-%{_arch}-buildroot = %{version}-%{release}
-+Requires:	wisteriabg-llvm-23-%{_arch}-runtime = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-lld = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-compiler-rt = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-buildroot = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-runtime = %{version}-%{release}
 +AutoReqProv:	no
 +
-+%description -n wisteriabg-llvm-23-%{_arch}-clang
++%description -n wisteriabg-llvm-23-clang
 +Cross clang that runs on %{_arch} and defaults to %{target_arch}-redhat-linux.
 +
-+%package -n wisteriabg-llvm-23-%{_arch}-clang-analyzer
++%package -n wisteriabg-llvm-23-clang-analyzer
 +Summary:	Collection static analyzer tools for %{target_arch}-redhat-linux
-+Requires:	wisteriabg-llvm-23-%{_arch}-clang = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-clang = %{version}-%{release}
 +AutoReqProv:	no
 +
-+%description -n wisteriabg-llvm-23-%{_arch}-clang-analyzer
++%description -n wisteriabg-llvm-23-clang-analyzer
 +scan-build and related static analysis tools for the %{target_arch} collection.
 +
-+%package -n wisteriabg-llvm-23-%{_arch}-lld
++%package -n wisteriabg-llvm-23-lld
 +Summary:	Collection linker for %{target_arch}-redhat-linux
 +AutoReqProv:	no
 +
-+%description -n wisteriabg-llvm-23-%{_arch}-lld
++%description -n wisteriabg-llvm-23-lld
 +Cross lld for the %{target_arch} collection.
 +
-+%package -n wisteriabg-llvm-23-%{_arch}-compiler-rt
++%package -n wisteriabg-llvm-23-compiler-rt
 +Summary:	Collection %{target_arch} compiler-rt builtins
 +AutoReqProv:	no
 +
-+%description -n wisteriabg-llvm-23-%{_arch}-compiler-rt
++%description -n wisteriabg-llvm-23-compiler-rt
 +Target compiler-rt builtins used by the %{target_arch} collection compiler.
 +
-+%package -n wisteriabg-llvm-23-%{_arch}-buildroot
++%package -n wisteriabg-llvm-23-buildroot
 +Summary:	%{_arch} runtime used to execute the collection compiler
 +AutoReqProv:	no
 +
-+%description -n wisteriabg-llvm-23-%{_arch}-buildroot
++%description -n wisteriabg-llvm-23-buildroot
 +Build-architecture glibc and compiler libraries installed beside the target root.
 +%endif
 
@@ -296,7 +296,7 @@
 +%files
 +%{crossbuild_root}/enable
 +
-+%files -n wisteriabg-llvm-23-%{_arch}-clang
++%files -n wisteriabg-llvm-23-clang
 +%{crossbuild_prefix}/bin/*
 +%exclude %{crossbuild_prefix}/bin/lld
 +%exclude %{crossbuild_prefix}/bin/lld-*
@@ -321,7 +321,7 @@
 +%exclude %{crossbuild_prefix}/share/scan-view/
 +%exclude %{crossbuild_prefix}/share/man/man1/scan-build.1
 +
-+%files -n wisteriabg-llvm-23-%{_arch}-clang-analyzer
++%files -n wisteriabg-llvm-23-clang-analyzer
 +%{crossbuild_prefix}/bin/scan-build
 +%{crossbuild_prefix}/bin/scan-build-py
 +%{crossbuild_prefix}/bin/analyze-build
@@ -339,17 +339,17 @@
 +%{crossbuild_prefix}/libexec/intercept-cc
 +%{crossbuild_prefix}/libexec/intercept-c++
 +
-+%files -n wisteriabg-llvm-23-%{_arch}-lld
++%files -n wisteriabg-llvm-23-lld
 +%{crossbuild_prefix}/bin/lld
 +%{crossbuild_prefix}/bin/ld.lld
 +%{crossbuild_prefix}/bin/ld
 +%{crossbuild_prefix}/bin/lld-link
 +%{crossbuild_prefix}/bin/wasm-ld
 +
-+%files -n wisteriabg-llvm-23-%{_arch}-compiler-rt
++%files -n wisteriabg-llvm-23-compiler-rt
 +%{crossbuild_prefix}/lib/clang/%{maj_ver}/lib/
 +
-+%files -n wisteriabg-llvm-23-%{_arch}-buildroot
++%files -n wisteriabg-llvm-23-buildroot
 +%{crossbuild_libdir}
 +%endif
 

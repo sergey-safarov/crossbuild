@@ -56,7 +56,7 @@ verify_toolchain() {
 
 main() {
   BUILD_ARCH="${BUILD_ARCH:-x86_64}"
-  toolset="wisteriabg-llvm-23-${BUILD_ARCH}"
+  toolset="wisteriabg-llvm-23"
   target_file="$(get_target_file)"
   build_file="$(get_build_file)"
 

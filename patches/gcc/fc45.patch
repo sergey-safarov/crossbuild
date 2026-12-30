@@ -6,7 +6,7 @@
  %global DATE 20261029
  %global gitrev 9854b2abd1c53ec5909a0c6fc2a89d27110865e9
  %global gcc_version 16.2.1
-@@ -199,7 +201,23 @@
+@@ -199,7 +201,22 @@
  %global sysroot_prefix /usr/%{_arch}-redhat-linux/sys-root/%{sysroot_dist}
  %endif
  Summary: Various compilers (C, C++, Objective-C, ...)
@@ -15,7 +15,6 @@
 +%global crossbuild_collection 1
 +%global __brp_check_rpaths %{nil}
 +%global debug_package %{nil}
-+%global _unpackaged_files_terminate_build 0
 +%define crossbuild_root /opt/crossbuild/%{target_arch}-%{_arch}
 +%define crossbuild_prefix %{crossbuild_root}/root/usr
 +%define crossbuild_sysroot /usr/%{target_arch}-redhat-linux/sys-root/fc45
@@ -31,7 +30,7 @@
  Version: %{gcc_version}
  Release: %{gcc_release}%{?dist}
  # License notes for some of the less obvious ones:
-@@ -303,6 +321,7 @@
+@@ -303,6 +320,7 @@
  %if %{build_offload_amdgcn}
  BuildRequires: llvm >= 15, lld >= 15
  %endif
@@ -39,7 +38,7 @@
  Requires: cpp = %{version}-%{release}
  # Need .eh_frame ld optimizations
  # Need proper visibility support
-@@ -352,6 +371,10 @@
+@@ -352,6 +370,10 @@
  Provides: bundled(libbacktrace)
  Provides: bundled(libffi)
  Provides: gcc(major) = %{gcc_major}
@@ -50,7 +49,7 @@
 
  Patch0: gcc16-hack.patch
  Patch2: gcc16-sparc-config-detection.patch
-@@ -387,7 +410,7 @@
+@@ -387,7 +409,7 @@
  %global gcc_target_platform %{_target_platform}
  %endif
 
@@ -59,7 +58,7 @@
  # Avoid stripping these libraries and binaries.
  %global __os_install_post \
  chmod 644 %{buildroot}%{_prefix}/%{_lib}/libgo.so.25.* \
-@@ -412,6 +435,7 @@
+@@ -412,6 +434,7 @@
  The gcc package contains the GNU Compiler Collection version %{gcc_major}.
  You'll need this package in order to compile C code.
 
@@ -67,7 +66,7 @@
  %package -n libgcc
  Summary: GCC version %{gcc_major} shared support library
  Autoreq: false
-@@ -1306,6 +1330,42 @@
+@@ -1306,6 +1329,42 @@
  This package contains files from the GCC build to support running the GCC
  testsuites that can be installed across architectures.
 
@@ -110,7 +109,7 @@
  %prep
  %setup -q -n gcc-%{version}-%{DATE} -a 1 -a 2 -a 3
  %autopatch -p0 -m 0 -M 4
-@@ -1363,6 +1423,7 @@
+@@ -1363,6 +1422,7 @@
  # This test causes fork failures, because it spawns way too many threads
  rm -f gcc/testsuite/go.test/test/chan/goroutines.go
 
@@ -118,7 +117,7 @@
  %build
 
  # Undo the broken autoconf change in recent Fedora versions
-@@ -5176,6 +5237,96 @@
+@@ -5176,6 +5236,97 @@
  %dnl build_cross
  %endif
 
@@ -157,6 +156,9 @@
 +%install
 +rm -rf %{buildroot}
 +make -C obj-cross -j1 install DESTDIR=%{buildroot}
++# The collection does not ship plugin, libcc1, or fixincludes files.
++rm -rf %{buildroot}%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/plugin %{buildroot}%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/install-tools
++rm -f %{buildroot}%{crossbuild_prefix}/lib64/libcc1.*
 +install -d %{buildroot}%{crossbuild_prefix}/bin
 +for t in gcc gcc-ar gcc-nm gcc-ranlib cpp gcov; do
 +  if [ -e %{buildroot}%{crossbuild_prefix}/bin/%{target_arch}-redhat-linux-$t ]; then
@@ -201,10 +203,8 @@
 +
 +%files -n wisteriabg-gcc-16-%{_arch}-libgcc
 +%{crossbuild_prefix}/%{target_arch}-redhat-linux/
-+%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/crtbegin.o
-+%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/crtbeginS.o
-+%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/crtend.o
-+%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/crtendS.o
++# crt*.o, plus ecrt*.o and ncrt*.o on ppc64le.
++%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/*crt*.o
 +%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/libgcc.a
 +%{crossbuild_prefix}/lib/gcc/%{target_arch}-redhat-linux/%{version}/libgcc_eh.a
 +

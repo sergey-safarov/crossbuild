@@ -16,7 +16,7 @@
  %if %{with fastclang}
  %define bcond_override_default_lldb 0
  %define bcond_override_default_offload 0
-@@ -499,7 +501,55 @@
+@@ -499,7 +501,54 @@
 
  #region packages
  #region main package
@@ -26,7 +26,6 @@
 +%global debug_package %{nil}
 +%global __os_install_post %{nil}
 +%define __strip /bin/true
-+%global _unpackaged_files_terminate_build 0
 +%global _lto_cflags %{nil}
 +%define crossbuild_root /opt/crossbuild/llvm/%{target_arch}-%{_arch}
 +%define crossbuild_prefix %{crossbuild_root}/root/usr
@@ -73,7 +72,7 @@
  Version:	%{maj_ver}.%{min_ver}.%{patch_ver}%{?rc_ver:~%{rc_ver}}%{?llvm_snapshot_version_suffix:~%{llvm_snapshot_version_suffix}}
  %if 0%{?rhel} == 8
  Release:	1%{?dist}
-@@ -801,9 +851,11 @@
+@@ -801,9 +850,11 @@
  %global py_reproducible_pyc_path %{buildroot}%{python3_sitelib}
  %endif
 
@@ -85,7 +84,7 @@
 
  %description
  LLVM is a compiler infrastructure designed for compile-time, link-time,
-@@ -812,6 +864,7 @@
+@@ -812,6 +863,7 @@
  tools as well as libraries with equivalent functionality.
  #endregion main package
 
@@ -93,7 +92,7 @@
  #region LLVM lit package
  %if %{with python_lit}
  %package -n python%{python3_pkgversion}-lit
-@@ -1468,6 +1521,49 @@
+@@ -1468,6 +1520,49 @@
  %endif
  #endregion libclc packages
  #endregion packages
@@ -143,7 +142,7 @@
 
  #region prep
  %prep
-@@ -1587,6 +1683,7 @@
+@@ -1587,6 +1682,7 @@
  %endif
  #endregion python buildrequires
 
@@ -151,7 +150,7 @@
  #region build
  %build
  # TODO(kkleine): In clang we had this %ifarch s390 s390x aarch64 %ix86 ppc64le
-@@ -3242,6 +3339,126 @@
+@@ -3242,6 +3338,126 @@
  fi
  %endif
  #endregion misc
@@ -278,7 +277,7 @@
 
  #region files
  %define expand_bins() %{lua:
-@@ -3284,6 +3501,7 @@
+@@ -3284,6 +3500,7 @@
  %define expand_includes() %{expand_generic -d %{_includedir} -i %{install_includedir} %*}
  %define expand_datas() %{expand_generic -d %{_datadir} -i %{install_datadir} %*}
 
@@ -286,7 +285,7 @@
  #region LLVM lit files
  %if %{with python_lit}
  %files -n python%{python3_pkgversion}-lit
-@@ -4129,6 +4347,68 @@
+@@ -4129,6 +4346,68 @@
  #endregion polly files
 
  #endregion files

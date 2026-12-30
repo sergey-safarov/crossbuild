@@ -86,6 +86,8 @@ Keep the patches that ship inside each source RPM. Apply project changes only fr
 3. Apply the project patches.
 4. Run `rpmbuild`.
 
+Every file that `%install` creates must be listed in a `%files` section or removed in `%install`. This applies to the GCC, binutils, LLVM, and Rust builds. Do not set `_unpackaged_files_terminate_build 0`, so an unpackaged file fails the build.
+
 ## glibc
 
 Fedora 45 uses glibc `2.44` on every arch.

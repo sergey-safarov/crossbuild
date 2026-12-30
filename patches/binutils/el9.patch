@@ -1,6 +1,6 @@
 --- binutils.spec
 +++ binutils.spec
-@@ -1,4 +1,21 @@
+@@ -1,4 +1,20 @@
 +%{!?target_arch:%{error:target_arch must be defined}}
 +
 
@@ -9,7 +9,6 @@
 +Name: wisteriabg-gcc-11-%{_arch}-binutils
 +%global crossbuild_collection 1
 +%global __brp_check_rpaths %{nil}
-+%global _unpackaged_files_terminate_build 0
 +%global debug_package %{nil}
 +%define crossbuild_root /opt/crossbuild/%{target_arch}-%{_arch}
 +%define crossbuild_prefix %{crossbuild_root}/root/usr
@@ -23,7 +22,7 @@
 +ExclusiveArch: %{_arch}
 +AutoReqProv: no
  Version: 2.35.2
-@@ -597,10 +614,12 @@
+@@ -597,10 +613,12 @@
  BuildRequires: dejagnu, zlib-static, glibc-static, sharutils, bc
  %endif
 
@@ -36,7 +35,7 @@
 
  # On ARM EABI systems, we do want -gnueabi to be part of the
  # target triple.
-@@ -629,6 +648,7 @@
+@@ -629,6 +647,7 @@
 
  #----------------------------------------------------------------------------
 
@@ -44,7 +43,7 @@
  %package devel
  Summary: BFD and opcodes static and dynamic libraries and header files
  Provides: binutils-static = %{version}-%{release}
-@@ -750,6 +770,8 @@
+@@ -750,6 +769,8 @@
  %endif
  #----------------------------------------------------------------------------
 
@@ -53,7 +52,7 @@
  %prep
  %autosetup -p1 -n binutils-%{version}
 
-@@ -792,6 +814,7 @@
+@@ -792,6 +813,7 @@
 
  #----------------------------------------------------------------------------
 
@@ -61,7 +60,7 @@
  %build
 
  set_build_configuration()
-@@ -1405,4 +1428,46 @@
+@@ -1405,4 +1427,46 @@
  %endif
 
  #----------------------------------------------------------------------------

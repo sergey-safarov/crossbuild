@@ -79,36 +79,55 @@ jobs:
     name: verify-${{ inputs.id }}
     needs: build
     if: inputs.rhel_release == '' || github.event_name != 'pull_request'
+    # The worker matches BUILD_ARCH so the compiler runs natively.
+    # The container matches TARGET_ARCH and runs under QEMU.
     runs-on: ${{ inputs.build_arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 360
-    container:
-      image: ${{ inputs.image }}
     env:
       BUILD_ARCH: ${{ inputs.build_arch }}
       TARGET_ARCH: ${{ inputs.target_arch }}
       OUT_DIR: ${{ inputs.out_dir }}
       RHEL_RELEASE: ${{ inputs.rhel_release }}
+      FAMILY: ${{ inputs.family }}
+      IMAGE: ${{ inputs.image }}
+      TARGET_PLATFORM: ${{ inputs.target_arch == 'x86_64' && 'amd64' || inputs.target_arch == 'aarch64' && 'arm64' || inputs.target_arch }}
     steps:
-      - name: Install git
-        run: |
-          if command -v dnf >/dev/null; then
-            dnf -y install git
-          elif command -v microdnf >/dev/null; then
-            microdnf -y install git
-          fi
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
         with:
           name: gcc-${{ inputs.id }}
           path: ${{ inputs.out_dir }}
-      - name: Subscribe RHEL
-        if: inputs.rhel_release != ''
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: ${{ env.TARGET_PLATFORM }}
+      - name: Verify
         env:
           RHSM_USERNAME: ${{ secrets.RHSM_USERNAME }}
           RHSM_PASSWORD: ${{ secrets.RHSM_PASSWORD }}
-        run: bash scripts/gcc/rhel-subscribe.sh
-      - name: Verify
-        run: bash "scripts/gcc/${{ inputs.family }}-verify.sh"
-      - name: Unsubscribe RHEL
-        if: always() && inputs.rhel_release != ''
-        run: bash scripts/gcc/rhel-subscribe.sh unregister
+        run: |
+          set -euo pipefail
+          docker run --rm --platform "linux/${TARGET_PLATFORM}" \
+            -v "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}" \
+            -w "${GITHUB_WORKSPACE}" \
+            -e BUILD_ARCH \
+            -e TARGET_ARCH \
+            -e OUT_DIR \
+            -e RHEL_RELEASE \
+            -e FAMILY \
+            -e RHSM_USERNAME \
+            -e RHSM_PASSWORD \
+            -e HOME=/root \
+            "${IMAGE}" \
+            bash -lc '
+              set -euo pipefail
+              cleanup() {
+                if [ -n "${RHEL_RELEASE:-}" ]; then
+                  bash scripts/gcc/rhel-subscribe.sh unregister
+                fi
+              }
+              trap cleanup EXIT
+              if [ -n "${RHEL_RELEASE:-}" ]; then
+                bash scripts/gcc/rhel-subscribe.sh
+              fi
+              bash "scripts/gcc/${FAMILY}-verify.sh"
+            '

@@ -1,5 +1,6 @@
 #!/bin/bash
 # Verify Fedora 45 cross GCC/binutils RPMs for BUILD_ARCH -> TARGET_ARCH.
+# Runs inside a TARGET_ARCH container on a BUILD_ARCH host.
 set -euo pipefail
 
 # Run from the repository root so output paths stay relative.
@@ -25,38 +26,33 @@ get_build_file() {
   esac
 }
 
-# Install verify packages and the packaged Fedora target sysroot.
+# Install the stock compiler and the target headers and libraries.
 install_deps() {
-  dnf -y install gcc file rpm "sysroot-${TARGET_ARCH}-fc45-glibc"
+  dnf -y install gcc glibc-devel file rpm
 }
 
-# Fail early if the packaged sysroot is missing compiler headers.
-verify_sysroot() {
-  test -f "$sysroot/usr/include/stdio.h"
-}
-
-# Confirm stock gcc is a BUILD_ARCH binary before installing the toolset.
+# Confirm stock gcc is a TARGET_ARCH binary before installing the toolset.
 check_stock_gcc() {
-  file /usr/bin/gcc | grep -q "$build_file"
+  file /usr/bin/gcc | grep -q "$target_file"
 }
 
 # Install the built collection RPMs without replacing /usr/bin/gcc.
 install_toolset() {
   rpm -Uvh --ignorearch --nosignature --nodigest "$OUT_DIR"/"${toolset}"-*.rpm
-  file /usr/bin/gcc | grep -q "$build_file"
+  file /usr/bin/gcc | grep -q "$target_file"
 }
 
 # Enable the collection and check the host tools, triplet, and a hello binary.
 verify_toolchain() {
   . "/opt/crossbuild/${TARGET_ARCH}-${BUILD_ARCH}/enable"
-  file /usr/bin/gcc | grep -q "$build_file"
+  file /usr/bin/gcc | grep -q "$target_file"
   file -L "$(command -v gcc)" | grep -q "$build_file"
   file -L "$(command -v as)" | grep -q "$build_file"
   file -L "$(command -v ld)" | grep -q "$build_file"
   file -L "$(gcc -print-prog-name=cc1)" | grep -q "$build_file"
   test "$(gcc -dumpmachine)" = "${TARGET_ARCH}-redhat-linux"
   printf 'int main(void){return 0;}\n' > hello.c
-  gcc --sysroot="$sysroot" hello.c -o hello
+  gcc hello.c -o hello
   file hello | grep -q "$target_file"
 }
 
@@ -65,10 +61,8 @@ main() {
   toolset="wisteriabg-gcc-16-${BUILD_ARCH}"
   target_file="$(get_target_file)"
   build_file="$(get_build_file)"
-  sysroot="/usr/${TARGET_ARCH}-redhat-linux/sys-root/fc45"
 
   install_deps
-  verify_sysroot
   check_stock_gcc
   install_toolset
   verify_toolchain

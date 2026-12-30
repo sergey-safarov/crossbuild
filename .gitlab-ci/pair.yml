@@ -1,0 +1,80 @@
+# Core pipeline for one build/target pair.
+# .gitlab-ci.yml includes this file once per pair with different inputs.
+spec:
+  inputs:
+    id:
+      description: "Pair name used in the build-<id> and verify-<id> job names"
+    family:
+      description: "Selects scripts/<toolchain>/<family>-{build,verify}.sh"
+      options: [fedora, el9, el10]
+    image:
+      description: "Container image for the build and verify jobs"
+    build_arch:
+      description: "CPU that runs the compiler"
+      options: [x86_64, aarch64]
+    target_arch:
+      description: "CPU of the produced binaries and of the verify container"
+      options: [x86_64, aarch64, ppc64le, s390x]
+    out_dir:
+      description: "Directory for the built RPMs"
+    rhel_release:
+      description: "RHEL major release; empty skips subscription registration"
+      options: ["", "9", "10"]
+      default: ""
+    toolchain:
+      description: "Scripts directory under scripts/"
+      options: [gcc, llvm]
+      default: gcc
+    job_prefix:
+      description: "Prefix for both job names, for example llvm-"
+      default: ""
+---
+.pair-$[[ inputs.job_prefix ]]$[[ inputs.id ]]:
+  image:
+    name: $[[ inputs.image ]]
+  variables:
+    BUILD_ARCH: $[[ inputs.build_arch ]]
+    TARGET_ARCH: $[[ inputs.target_arch ]]
+    OUT_DIR: $[[ inputs.out_dir ]]
+    RHEL_RELEASE: "$[[ inputs.rhel_release ]]"
+    PLATFORM_x86_64: linux/amd64
+    PLATFORM_aarch64: linux/arm64
+    PLATFORM_ppc64le: linux/ppc64le
+    PLATFORM_s390x: linux/s390x
+  before_script:
+    - |
+      if [ -n "${RHEL_RELEASE:-}" ]; then
+        bash scripts/gcc/rhel-subscribe.sh
+      fi
+  after_script:
+    - |
+      if [ -n "${RHEL_RELEASE:-}" ]; then
+        bash scripts/gcc/rhel-subscribe.sh unregister
+      fi
+
+$[[ inputs.job_prefix ]]build-$[[ inputs.id ]]:
+  extends: .pair-$[[ inputs.job_prefix ]]$[[ inputs.id ]]
+  stage: build
+  image:
+    docker:
+      platform: $PLATFORM_$[[ inputs.build_arch ]]
+  variables:
+    RHSM_REQUIRED_REPOS: "true"
+  script:
+    - bash "scripts/$[[ inputs.toolchain ]]/$[[ inputs.family ]]-build.sh"
+  artifacts:
+    paths:
+      - $[[ inputs.out_dir ]]/
+
+# The container matches TARGET_ARCH. The runner host needs binfmt_misc
+# emulation for any architecture other than its own.
+$[[ inputs.job_prefix ]]verify-$[[ inputs.id ]]:
+  extends: .pair-$[[ inputs.job_prefix ]]$[[ inputs.id ]]
+  stage: verify
+  image:
+    docker:
+      platform: $PLATFORM_$[[ inputs.target_arch ]]
+  needs:
+    - $[[ inputs.job_prefix ]]build-$[[ inputs.id ]]
+  script:
+    - bash "scripts/$[[ inputs.toolchain ]]/$[[ inputs.family ]]-verify.sh"

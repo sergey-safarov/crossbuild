@@ -62,4 +62,16 @@ The GitLab pipeline defines the build and verify jobs once in `.gitlab-ci/pair.y
 
 GitHub Actions runs the same GCC pairs in the `gcc` workflow. The `llvm` workflow calls `.github/workflows/llvm-pair.yml` once per LLVM pair. Build and verify jobs use GitHub-hosted `x86_64` or `aarch64` runners that match the build architecture. Verify jobs run the target-architecture container under QEMU on that runner. RHEL jobs register with the repository secrets `RHSM_USERNAME` and `RHSM_PASSWORD`. Those RHEL jobs run on `push` and `workflow_dispatch` in the base repository.
 
+## wisteriabg-gcc
+
+`packages/wisteriabg-gcc/` builds a noarch RPM with the `wisteriabg-gcc` script. The script detects the native CPU architecture and the container architecture, then sources `/opt/crossbuild/<container-arch>-<native-arch>/enable`. Install it in the container next to the matching GCC collection.
+
+```bash
+rpmbuild -bb --define "_sourcedir $PWD/packages/wisteriabg-gcc" packages/wisteriabg-gcc/wisteriabg-gcc.spec
+
+. wisteriabg-gcc                 # enable the collection in the current shell
+wisteriabg-gcc gcc -dumpmachine  # run one command with the collection enabled
+wisteriabg-gcc                   # start a shell with the collection enabled
+```
+
 See [DESIGN.md](DESIGN.md) for architecture roles, glibc, and package names.

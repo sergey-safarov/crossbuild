@@ -1,0 +1,147 @@
+#!/bin/bash
+# Enable the GCC collection that matches the native CPU and the container.
+#
+#   . wisteriabg-gcc                 enable in the current shell
+#   wisteriabg-gcc <command> [args]  run a command with the collection enabled
+#   wisteriabg-gcc                   start a shell with the collection enabled
+#
+# WISTERIABG_NATIVE_ARCH overrides native architecture detection.
+
+_wisteriabg_error() {
+  echo "wisteriabg-gcc: $*" >&2
+  return 1
+}
+
+# Print the first line of a file, or nothing when it cannot be read.
+_wisteriabg_read() {
+  local line=""
+  if [ -r "$1" ]; then
+    IFS= read -r line 2>/dev/null < "$1" || true
+  fi
+  printf '%s\n' "$line"
+}
+
+# Container architecture, taken from the ELF header of the system shell.
+# This does not depend on uname(1) or on foreign RPMs installed later.
+_wisteriabg_container_arch() {
+  local bin
+  for bin in /usr/bin/bash /usr/bin/env /usr/bin/rpm; do
+    [ -r "$bin" ] || continue
+    # shellcheck disable=SC2046
+    set -- $(od -An -v -tx1 -N20 "$bin" 2>/dev/null)
+    # 64-bit ELF only. Byte 6 is endianness, bytes 19-20 are e_machine.
+    [ "${1:-}${2:-}${3:-}${4:-}${5:-}" = 7f454c4602 ] || continue
+    case "${6:-}:${19:-}${20:-}" in
+      01:3e00) echo x86_64; return 0 ;;
+      01:b700) echo aarch64; return 0 ;;
+      01:1500) echo ppc64le; return 0 ;;
+      02:0016) echo s390x; return 0 ;;
+    esac
+  done
+  uname -m
+}
+
+# Native architecture of the host CPU. QEMU user emulation rewrites
+# uname -m and, in recent versions, /proc/cpuinfo, so only kernel files
+# that QEMU passes through are consulted.
+_wisteriabg_native_arch() {
+  local value
+
+  value="${WISTERIABG_NATIVE_ARCH:-}"
+  if [ -z "$value" ]; then
+    # Available since Linux 6.1.
+    value="$(_wisteriabg_read /proc/sys/kernel/arch)"
+  fi
+  if [ -n "$value" ]; then
+    case "$value" in
+      *[!A-Za-z0-9_]*) _wisteriabg_error "invalid native architecture '$value'"; return 1 ;;
+    esac
+    echo "$value"
+    return 0
+  fi
+
+  # Fallbacks for older host kernels, such as EL9.
+  case "$(_wisteriabg_read /sys/devices/system/cpu/modalias)" in
+    cpu:type:x86,*) echo x86_64; return 0 ;;
+    cpu:type:aarch64:*) echo aarch64; return 0 ;;
+  esac
+
+  case "$(_wisteriabg_read /proc/sys/kernel/osrelease)" in
+    *.x86_64*|*-amd64*) echo x86_64; return 0 ;;
+    *.aarch64*|*-arm64*) echo aarch64; return 0 ;;
+    *.ppc64le*|*-powerpc64le*) echo ppc64le; return 0 ;;
+    *.s390x*|*-s390x*) echo s390x; return 0 ;;
+  esac
+
+  if [ -e /proc/sys/kernel/io_delay_type ]; then
+    echo x86_64; return 0
+  fi
+  if [ -e /sys/devices/system/cpu/cpu0/regs/identification/midr_el1 ]; then
+    echo aarch64; return 0
+  fi
+
+  value=" $(_wisteriabg_read /sys/devices/system/clocksource/clocksource0/available_clocksource) "
+  case "$value" in
+    *" tsc "*|*" hpet "*|*" acpi_pm "*|*" kvm-clock "*) echo x86_64; return 0 ;;
+    *" arch_sys_counter "*) echo aarch64; return 0 ;;
+    *" timebase "*) echo ppc64le; return 0 ;;
+    *" tod "*) echo s390x; return 0 ;;
+  esac
+
+  _wisteriabg_error "cannot detect the native architecture; set WISTERIABG_NATIVE_ARCH"
+}
+
+# Print the enable script for this pair, or nothing for a native container.
+_wisteriabg_find_enable() {
+  local container native enable
+  container="$(_wisteriabg_container_arch)" || return 1
+  native="$(_wisteriabg_native_arch)" || return 1
+
+  # Native pairs have no collection and keep the stock compiler.
+  [ "$native" != "$container" ] || return 0
+
+  enable="/opt/crossbuild/${container}-${native}/enable"
+  if [ ! -r "$enable" ]; then
+    _wisteriabg_error "no GCC collection for container arch ${container} on native arch ${native} (${enable} is missing)"
+    return 1
+  fi
+  echo "$enable"
+}
+
+_wisteriabg_cleanup() {
+  unset -f _wisteriabg_error _wisteriabg_read _wisteriabg_container_arch \
+    _wisteriabg_native_arch _wisteriabg_find_enable _wisteriabg_cleanup
+}
+
+if [ "${BASH_SOURCE[0]}" != "$0" ]; then
+  # Sourced. Positional parameters belong to the caller and are ignored.
+  if ! _wisteriabg_enable="$(_wisteriabg_find_enable)"; then
+    _wisteriabg_cleanup
+    unset _wisteriabg_enable
+    return 1
+  fi
+  _wisteriabg_cleanup
+  if [ -n "$_wisteriabg_enable" ]; then
+    . "$_wisteriabg_enable"
+  fi
+  unset _wisteriabg_enable
+else
+  case "${1:-}" in
+    -h|--help)
+      cat <<'EOF'
+Usage: . wisteriabg-gcc                 enable the collection in the current shell
+       wisteriabg-gcc <command> [args]  run <command> with the collection enabled
+       wisteriabg-gcc                   start a shell with the collection enabled
+
+Selects /opt/crossbuild/<container-arch>-<native-arch>/enable.
+Set WISTERIABG_NATIVE_ARCH to override native architecture detection.
+EOF
+      exit 0 ;;
+  esac
+  _wisteriabg_enable="$(_wisteriabg_find_enable)" || exit 1
+  if [ -n "$_wisteriabg_enable" ]; then
+    . "$_wisteriabg_enable"
+  fi
+  [ "$#" -gt 0 ] || set -- "${SHELL:-/bin/bash}"
+  exec "$@"
+fi

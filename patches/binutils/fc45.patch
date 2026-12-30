@@ -51,15 +51,6 @@
  %package devel
  Summary: BFD and opcodes static and dynamic libraries and header files
  Provides: binutils-static = %{version}-%{release}
-@@ -530,7 +548,7 @@
- Requires: binutils = %{version}-%{release}
-
- %description gprofng
--GprofNG is the GNU Next Generation Profiler for analyzing the performance
-+GprofNG is the GNU Next Generation Profiler for analyzing the performance
- of Linux applications.
-
- %endif
 @@ -610,6 +628,8 @@
 
  #----------------------------------------------------------------------------
@@ -69,30 +60,6 @@
  %prep
 
  %if "%{gold_tarball}" != "none"
-@@ -617,12 +637,12 @@
- %setup -q -n binutils-%{version} -a 0
-
- %if %{with gold}
--%setup -q -n binutils-%{version} -D -b 2
-+%setup -q -n binutils-%{version} -D -b 2
- mv ../%{gold_tarball}/gold .
- mv ../%{gold_tarball}/elfcpp .
- %endif
-
--%autopatch -p1
-+%autopatch -p1
-
- %elif "%{source}" == "snapshot"
- %autosetup -p1 -n binutils-with-gold-%{version}-%{commit_id}
-@@ -633,7 +653,7 @@
- %elif "%{source}" == "odd-pre-release"
- %autosetup -p1 -n binutils-%{version}
- %else
--%autosetup -p1 -n binutils-%{version}
-+%autosetup -p1 -n binutils-%{version}
- %endif
-
- # On ppc64 and aarch64, we might use 64KiB pages
 @@ -682,6 +702,7 @@
 
  #----------------------------------------------------------------------------
@@ -101,119 +68,6 @@
  %build
 
  # Building is now handled by functions which allow for both native and cross
-@@ -922,7 +943,7 @@
-     else
-         RARGS="--disable-shared"
-     fi
--
-+
-     ../configure --target=$target $CARGS $SARGS $RARGS $TARGS  || cat config.log
-
-     popd
-@@ -939,17 +960,17 @@
-     pushd $builddir
-
-     mkdir -p gas/doc
--
-+
- %if %{with docs}
-     # Because of parallel building, info has to be made after all.
--    # %%make_build %%{_smp_mflags} tooldir=%%{_prefix} all
-+    # %%make_build %%{_smp_mflags} tooldir=%%{_prefix} all
-     # %%make_build %%{_smp_mflags} tooldir=%%{_prefix} info
--    %make_build -j1 tooldir=%{_prefix} all
-+    %make_build -j1 tooldir=%{_prefix} all
-     %make_build -j1 tooldir=%{_prefix} info
- %else
-     %make_build %{_smp_mflags} tooldir=%{_prefix} MAKEINFO=true all
- %endif
--
-+
-     popd
- }
-
-@@ -979,11 +1000,11 @@
-     # order to obtain the logs from the test runs if a check fails I have to
-     # run the tests twice.  Once to generate the logs and then a second time
-     # to generate the correct exit code.
--
-+
-     echo ================ $target == TEST RUN 1 =============================
-
-     # Run the tests and accumulate the logs - but ignore failures...
--
-+
-     if test x$native == x1 ; then
-         make -k check-gas check-binutils check-ld < /dev/null || :
- %if %{with gold}
-@@ -994,7 +1015,7 @@
-         # Do not try running linking tests for the cross-binutils.
-         make -k check-gas check-binutils < /dev/null || :
-     fi
--
-+
-     for f in {gas/testsuite/gas,ld/ld,binutils/binutils}.sum
-     do
-         if [ -f $f ]; then
-@@ -1073,7 +1094,7 @@
- # Build the native configuration.
- run_target_configuration  %{_target_platform} 1 %{enable_shared}
- build_target              %{_target_platform}
--run_tests                 %{_target_platform} 1
-+run_tests                 %{_target_platform} 1
-
- %if %{with crossbuilds}
-
-@@ -1085,7 +1106,7 @@
-         # We could improve the cross build's size by enabling shared libraries but
-         # the produced binaries may be less convenient in the embedded environment.
-         run_target_configuration  $f 0 0
--        build_target              $f
-+        build_target              $f
-         run_tests                 $f 0
-     fi
- done
-@@ -1115,7 +1136,7 @@
-     local local_incdir=$local_root/include
-     local local_infodir=$local_root/share/info
-     local local_libdir
--
-+
-     mkdir -p $local_libdir
-     mkdir -p $local_incdir
-     mkdir -p $local_mandir
-@@ -1124,11 +1145,11 @@
-     echo "INSTALLING the binutils FOR TARGET $target (native ? $native) (shared ? $shared)"
-
-     pushd build-$target
--
-+
-     if test x$native == x1 ; then
-
- %if %{with docs}
--        %make_install DESTDIR=%{buildroot}
-+        %make_install DESTDIR=%{buildroot}
-         make prefix=%{buildroot}%{_prefix} infodir=$local_infodir install-info
- %else
-         %make_install DESTDIR=%{buildroot} MAKEINFO=true
-@@ -1236,7 +1257,7 @@
-     else # CROSS BUILDS
-
-         local target_root=$local_root/$target
--
-+
-         %make_install DESTDIR=%{buildroot} MAKEINFO=true
-     fi
-
-@@ -1470,7 +1491,7 @@
- %if %{with crossbuilds}
-
- %if "%{_target_platform}" != "aarch64-%{system}"
--%files -n cross-binutils-aarch64
-+%files -n cross-binutils-aarch64
- /usr/aarch64-%{system}/
- /usr/bin/aarch64-%{system}-*
- %endif
 @@ -1496,6 +1517,50 @@
  %endif
 
@@ -265,66 +119,3 @@
  %changelog
  * Mon Jul 27 2026 Nick Clifton <nickc@redhat.com> - 2.47-1
  - Rebase to 2.47 release.
-@@ -1564,7 +1629,7 @@
- - Disallow the creation of shared object that use text relocations.  (#2428281)
-
- * Fri Jan 09 2026 Nick Clifton <nickc@redhat.com> - 2.45.50-14
--- Fix Risc-V related test failures caused by -12 revision.
-+- Fix Risc-V related test failures caused by -12 revision.
-
- * Mon Jan 05 2026 Nick Clifton <nickc@redhat.com> - 2.45.50-13
- - Rebase to commit be970c68891
-@@ -1747,7 +1812,7 @@
-
- * Mon Jul 08 2024 Nick Clifton <nickc@redhat.com> - 2.42.50-19
- - Rebase to commit 49cc32b732a
--- Retire: binutils-special-sections-in-groups.patch
-+- Retire: binutils-special-sections-in-groups.patch
-
- * Mon Jun 24 2024 Nick Clifton <nickc@redhat.com> - 2.42.50-18
- - Rebase to commit 18b13d11d37
-@@ -1800,7 +1865,7 @@
- - Retire: binutils-power-11.patch
- - Retire: binutils-fatal-warnings.patch
- - Retire: binutils-scfi-tests-fix.patch
--- Retire: binutils-Intel-APX-part-1-fixes.patch
-+- Retire: binutils-Intel-APX-part-1-fixes.patch
-
- * Wed Feb 14 2024 Nick Clifton  <nickc@redhat.com> - 2.42-2
- - Add support for PowerPC v11 architecture extensions.
-@@ -2933,7 +2998,7 @@
-
- * Mon Mar 06 2017 Mark Wielaard  <mjw@redhat.com> 2.28-3
- - Backport patch to add support for putting name, comp_dir and
--  producer strings into the .debug_str section.
-+  producer strings into the .debug_str section.
-   (#1429389)
-
- * Fri Mar 03 2017 Nick Clifton  <nickc@redhat.com> 2.28-2
-@@ -3005,7 +3070,7 @@
-
- * Wed Sep 21 2016 Nick Clifton  <nickc@redhat.com> 2.27-7
- - Use --with-sysroot=/ for native targets.  This prevents the default
--  sysroot of /usr/local/<target>/sys-root from being used, which breaks
-+  sysroot of /usr/local/<target>/sys-root from being used, which breaks
-   locating needed shared libaries, but still allows the --sysroot
-   linker command line option to be effective.
-   (#1374889)
-@@ -3549,7 +3614,7 @@
- - Remove build-id.patch and gold-casts.patch as they are included in the 2.22.52 sources.
-
- * Fri Jan 13 2012 Nick Clifton <nickc@redhat.com> - 2.22-4
--- Fix bug in GOLD sources parsing signed integers in command line options.
-+- Fix bug in GOLD sources parsing signed integers in command line options.
-
- * Fri Jan 13 2012 Nick Clifton <nickc@redhat.com> - 2.22-3
- - Add casts for building gold with 4.7 version of gcc.
-@@ -3642,7 +3707,7 @@
-
- * Tue Aug  10 2010 Nick Clifton <nickc@redhat.com> - 2.20.51.0.10-1
- - Rebase on 2.20.51.0.10 tarball.
--- Import GOLD sources from binutils mainline as of 10 Aug 2010.
-+- Import GOLD sources from binutils mainline as of 10 Aug 2010.
-
- * Wed Jun  30 2010 Nick Clifton <nickc@redhat.com> - 2.20.51.0.7-5
- - Rename the binutils-static package to binutils-devel in line with the Fedora packaging guidelines.

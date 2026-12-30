@@ -74,4 +74,6 @@ wisteriabg-gcc gcc -dumpmachine  # run one command with the collection enabled
 wisteriabg-gcc                   # start a shell with the collection enabled
 ```
 
+Both CI systems run `scripts/gcc/wisteriabg-gcc-build.sh` once per distribution. It places one `wisteriabg-gcc` RPM in `out/<dist_name>/<dist_release>/<target-arch>/`, shared by all pairs for that target. For example, `out/el/9/s390x/` holds the RPM for both `el9-s390x-x86_64` and `el9-s390x-aarch64`. The GitLab jobs are named `build-wisteriabg-gcc-<dist>`, such as `gitlab-ci-local build-wisteriabg-gcc-fc45`. The GitHub Actions `gcc` workflow uploads the same RPMs as `wisteriabg-gcc-<dist>` artifacts. The RHEL jobs for this package use the UBI repositories and need no subscription.
+
 See [DESIGN.md](DESIGN.md) for architecture roles, glibc, and package names.

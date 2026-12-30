@@ -16,56 +16,56 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: aarch64-x86_64, family: fedora, image: "fedora:45", build_arch: x86_64, target_arch: aarch64, out_dir: "out/fc/45/aarch64/x86_64", rhel_release: ""}
-          - {id: x86_64-aarch64, family: fedora, image: "fedora:45", build_arch: aarch64, target_arch: x86_64, out_dir: "out/fc/45/x86_64/aarch64", rhel_release: ""}
-          - {id: el9-aarch64-x86_64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: x86_64, target_arch: aarch64, out_dir: "out/el/9/aarch64/x86_64", rhel_release: ""}
-          - {id: el9-ppc64le-x86_64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/el/9/ppc64le/x86_64", rhel_release: ""}
-          - {id: el9-s390x-x86_64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: x86_64, target_arch: s390x, out_dir: "out/el/9/s390x/x86_64", rhel_release: ""}
-          - {id: el9-x86_64-aarch64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: aarch64, target_arch: x86_64, out_dir: "out/el/9/x86_64/aarch64", rhel_release: ""}
-          - {id: el9-ppc64le-aarch64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/el/9/ppc64le/aarch64", rhel_release: ""}
-          - {id: el9-s390x-aarch64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: aarch64, target_arch: s390x, out_dir: "out/el/9/s390x/aarch64", rhel_release: ""}
-          - {id: alma9-aarch64-x86_64, family: el9, image: "almalinux:9", build_arch: x86_64, target_arch: aarch64, out_dir: "out/alma/9/aarch64/x86_64", rhel_release: ""}
-          - {id: alma9-ppc64le-x86_64, family: el9, image: "almalinux:9", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/alma/9/ppc64le/x86_64", rhel_release: ""}
-          - {id: alma9-s390x-x86_64, family: el9, image: "almalinux:9", build_arch: x86_64, target_arch: s390x, out_dir: "out/alma/9/s390x/x86_64", rhel_release: ""}
-          - {id: alma9-x86_64-aarch64, family: el9, image: "almalinux:9", build_arch: aarch64, target_arch: x86_64, out_dir: "out/alma/9/x86_64/aarch64", rhel_release: ""}
-          - {id: alma9-ppc64le-aarch64, family: el9, image: "almalinux:9", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/alma/9/ppc64le/aarch64", rhel_release: ""}
-          - {id: alma9-s390x-aarch64, family: el9, image: "almalinux:9", build_arch: aarch64, target_arch: s390x, out_dir: "out/alma/9/s390x/aarch64", rhel_release: ""}
-          - {id: rocky9-aarch64-x86_64, family: el9, image: "rockylinux:9", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rocky/9/aarch64/x86_64", rhel_release: ""}
-          - {id: rocky9-ppc64le-x86_64, family: el9, image: "rockylinux:9", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rocky/9/ppc64le/x86_64", rhel_release: ""}
-          - {id: rocky9-s390x-x86_64, family: el9, image: "rockylinux:9", build_arch: x86_64, target_arch: s390x, out_dir: "out/rocky/9/s390x/x86_64", rhel_release: ""}
-          - {id: rocky9-x86_64-aarch64, family: el9, image: "rockylinux:9", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rocky/9/x86_64/aarch64", rhel_release: ""}
-          - {id: rocky9-ppc64le-aarch64, family: el9, image: "rockylinux:9", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rocky/9/ppc64le/aarch64", rhel_release: ""}
-          - {id: rocky9-s390x-aarch64, family: el9, image: "rockylinux:9", build_arch: aarch64, target_arch: s390x, out_dir: "out/rocky/9/s390x/aarch64", rhel_release: ""}
-          - {id: rhel9-aarch64-x86_64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rhel/9/aarch64/x86_64", rhel_release: "9"}
-          - {id: rhel9-ppc64le-x86_64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rhel/9/ppc64le/x86_64", rhel_release: "9"}
-          - {id: rhel9-s390x-x86_64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: x86_64, target_arch: s390x, out_dir: "out/rhel/9/s390x/x86_64", rhel_release: "9"}
-          - {id: rhel9-x86_64-aarch64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rhel/9/x86_64/aarch64", rhel_release: "9"}
-          - {id: rhel9-ppc64le-aarch64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rhel/9/ppc64le/aarch64", rhel_release: "9"}
-          - {id: rhel9-s390x-aarch64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: aarch64, target_arch: s390x, out_dir: "out/rhel/9/s390x/aarch64", rhel_release: "9"}
-          - {id: el10-aarch64-x86_64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: x86_64, target_arch: aarch64, out_dir: "out/el/10/aarch64/x86_64", rhel_release: ""}
-          - {id: el10-ppc64le-x86_64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/el/10/ppc64le/x86_64", rhel_release: ""}
-          - {id: el10-s390x-x86_64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: x86_64, target_arch: s390x, out_dir: "out/el/10/s390x/x86_64", rhel_release: ""}
-          - {id: el10-x86_64-aarch64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: aarch64, target_arch: x86_64, out_dir: "out/el/10/x86_64/aarch64", rhel_release: ""}
-          - {id: el10-ppc64le-aarch64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/el/10/ppc64le/aarch64", rhel_release: ""}
-          - {id: el10-s390x-aarch64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: aarch64, target_arch: s390x, out_dir: "out/el/10/s390x/aarch64", rhel_release: ""}
-          - {id: alma10-aarch64-x86_64, family: el10, image: "almalinux:10", build_arch: x86_64, target_arch: aarch64, out_dir: "out/alma/10/aarch64/x86_64", rhel_release: ""}
-          - {id: alma10-ppc64le-x86_64, family: el10, image: "almalinux:10", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/alma/10/ppc64le/x86_64", rhel_release: ""}
-          - {id: alma10-s390x-x86_64, family: el10, image: "almalinux:10", build_arch: x86_64, target_arch: s390x, out_dir: "out/alma/10/s390x/x86_64", rhel_release: ""}
-          - {id: alma10-x86_64-aarch64, family: el10, image: "almalinux:10", build_arch: aarch64, target_arch: x86_64, out_dir: "out/alma/10/x86_64/aarch64", rhel_release: ""}
-          - {id: alma10-ppc64le-aarch64, family: el10, image: "almalinux:10", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/alma/10/ppc64le/aarch64", rhel_release: ""}
-          - {id: alma10-s390x-aarch64, family: el10, image: "almalinux:10", build_arch: aarch64, target_arch: s390x, out_dir: "out/alma/10/s390x/aarch64", rhel_release: ""}
-          - {id: rocky10-aarch64-x86_64, family: el10, image: "rockylinux:10", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rocky/10/aarch64/x86_64", rhel_release: ""}
-          - {id: rocky10-ppc64le-x86_64, family: el10, image: "rockylinux:10", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rocky/10/ppc64le/x86_64", rhel_release: ""}
-          - {id: rocky10-s390x-x86_64, family: el10, image: "rockylinux:10", build_arch: x86_64, target_arch: s390x, out_dir: "out/rocky/10/s390x/x86_64", rhel_release: ""}
-          - {id: rocky10-x86_64-aarch64, family: el10, image: "rockylinux:10", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rocky/10/x86_64/aarch64", rhel_release: ""}
-          - {id: rocky10-ppc64le-aarch64, family: el10, image: "rockylinux:10", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rocky/10/ppc64le/aarch64", rhel_release: ""}
-          - {id: rocky10-s390x-aarch64, family: el10, image: "rockylinux:10", build_arch: aarch64, target_arch: s390x, out_dir: "out/rocky/10/s390x/aarch64", rhel_release: ""}
-          - {id: rhel10-aarch64-x86_64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rhel/10/aarch64/x86_64", rhel_release: "10"}
-          - {id: rhel10-ppc64le-x86_64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rhel/10/ppc64le/x86_64", rhel_release: "10"}
-          - {id: rhel10-s390x-x86_64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: x86_64, target_arch: s390x, out_dir: "out/rhel/10/s390x/x86_64", rhel_release: "10"}
-          - {id: rhel10-x86_64-aarch64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rhel/10/x86_64/aarch64", rhel_release: "10"}
-          - {id: rhel10-ppc64le-aarch64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rhel/10/ppc64le/aarch64", rhel_release: "10"}
-          - {id: rhel10-s390x-aarch64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: aarch64, target_arch: s390x, out_dir: "out/rhel/10/s390x/aarch64", rhel_release: "10"}
+          - {id: aarch64-x86_64, family: fedora, image: "fedora:45", build_arch: x86_64, target_arch: aarch64, out_dir: "out/fc/45/gcc/aarch64/x86_64", rhel_release: ""}
+          - {id: x86_64-aarch64, family: fedora, image: "fedora:45", build_arch: aarch64, target_arch: x86_64, out_dir: "out/fc/45/gcc/x86_64/aarch64", rhel_release: ""}
+          - {id: el9-aarch64-x86_64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: x86_64, target_arch: aarch64, out_dir: "out/el/9/gcc/aarch64/x86_64", rhel_release: ""}
+          - {id: el9-ppc64le-x86_64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/el/9/gcc/ppc64le/x86_64", rhel_release: ""}
+          - {id: el9-s390x-x86_64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: x86_64, target_arch: s390x, out_dir: "out/el/9/gcc/s390x/x86_64", rhel_release: ""}
+          - {id: el9-x86_64-aarch64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: aarch64, target_arch: x86_64, out_dir: "out/el/9/gcc/x86_64/aarch64", rhel_release: ""}
+          - {id: el9-ppc64le-aarch64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/el/9/gcc/ppc64le/aarch64", rhel_release: ""}
+          - {id: el9-s390x-aarch64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: aarch64, target_arch: s390x, out_dir: "out/el/9/gcc/s390x/aarch64", rhel_release: ""}
+          - {id: alma9-aarch64-x86_64, family: el9, image: "almalinux:9", build_arch: x86_64, target_arch: aarch64, out_dir: "out/alma/9/gcc/aarch64/x86_64", rhel_release: ""}
+          - {id: alma9-ppc64le-x86_64, family: el9, image: "almalinux:9", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/alma/9/gcc/ppc64le/x86_64", rhel_release: ""}
+          - {id: alma9-s390x-x86_64, family: el9, image: "almalinux:9", build_arch: x86_64, target_arch: s390x, out_dir: "out/alma/9/gcc/s390x/x86_64", rhel_release: ""}
+          - {id: alma9-x86_64-aarch64, family: el9, image: "almalinux:9", build_arch: aarch64, target_arch: x86_64, out_dir: "out/alma/9/gcc/x86_64/aarch64", rhel_release: ""}
+          - {id: alma9-ppc64le-aarch64, family: el9, image: "almalinux:9", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/alma/9/gcc/ppc64le/aarch64", rhel_release: ""}
+          - {id: alma9-s390x-aarch64, family: el9, image: "almalinux:9", build_arch: aarch64, target_arch: s390x, out_dir: "out/alma/9/gcc/s390x/aarch64", rhel_release: ""}
+          - {id: rocky9-aarch64-x86_64, family: el9, image: "rockylinux:9", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rocky/9/gcc/aarch64/x86_64", rhel_release: ""}
+          - {id: rocky9-ppc64le-x86_64, family: el9, image: "rockylinux:9", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rocky/9/gcc/ppc64le/x86_64", rhel_release: ""}
+          - {id: rocky9-s390x-x86_64, family: el9, image: "rockylinux:9", build_arch: x86_64, target_arch: s390x, out_dir: "out/rocky/9/gcc/s390x/x86_64", rhel_release: ""}
+          - {id: rocky9-x86_64-aarch64, family: el9, image: "rockylinux:9", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rocky/9/gcc/x86_64/aarch64", rhel_release: ""}
+          - {id: rocky9-ppc64le-aarch64, family: el9, image: "rockylinux:9", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rocky/9/gcc/ppc64le/aarch64", rhel_release: ""}
+          - {id: rocky9-s390x-aarch64, family: el9, image: "rockylinux:9", build_arch: aarch64, target_arch: s390x, out_dir: "out/rocky/9/gcc/s390x/aarch64", rhel_release: ""}
+          - {id: rhel9-aarch64-x86_64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rhel/9/gcc/aarch64/x86_64", rhel_release: "9"}
+          - {id: rhel9-ppc64le-x86_64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rhel/9/gcc/ppc64le/x86_64", rhel_release: "9"}
+          - {id: rhel9-s390x-x86_64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: x86_64, target_arch: s390x, out_dir: "out/rhel/9/gcc/s390x/x86_64", rhel_release: "9"}
+          - {id: rhel9-x86_64-aarch64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rhel/9/gcc/x86_64/aarch64", rhel_release: "9"}
+          - {id: rhel9-ppc64le-aarch64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rhel/9/gcc/ppc64le/aarch64", rhel_release: "9"}
+          - {id: rhel9-s390x-aarch64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: aarch64, target_arch: s390x, out_dir: "out/rhel/9/gcc/s390x/aarch64", rhel_release: "9"}
+          - {id: el10-aarch64-x86_64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: x86_64, target_arch: aarch64, out_dir: "out/el/10/gcc/aarch64/x86_64", rhel_release: ""}
+          - {id: el10-ppc64le-x86_64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/el/10/gcc/ppc64le/x86_64", rhel_release: ""}
+          - {id: el10-s390x-x86_64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: x86_64, target_arch: s390x, out_dir: "out/el/10/gcc/s390x/x86_64", rhel_release: ""}
+          - {id: el10-x86_64-aarch64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: aarch64, target_arch: x86_64, out_dir: "out/el/10/gcc/x86_64/aarch64", rhel_release: ""}
+          - {id: el10-ppc64le-aarch64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/el/10/gcc/ppc64le/aarch64", rhel_release: ""}
+          - {id: el10-s390x-aarch64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: aarch64, target_arch: s390x, out_dir: "out/el/10/gcc/s390x/aarch64", rhel_release: ""}
+          - {id: alma10-aarch64-x86_64, family: el10, image: "almalinux:10", build_arch: x86_64, target_arch: aarch64, out_dir: "out/alma/10/gcc/aarch64/x86_64", rhel_release: ""}
+          - {id: alma10-ppc64le-x86_64, family: el10, image: "almalinux:10", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/alma/10/gcc/ppc64le/x86_64", rhel_release: ""}
+          - {id: alma10-s390x-x86_64, family: el10, image: "almalinux:10", build_arch: x86_64, target_arch: s390x, out_dir: "out/alma/10/gcc/s390x/x86_64", rhel_release: ""}
+          - {id: alma10-x86_64-aarch64, family: el10, image: "almalinux:10", build_arch: aarch64, target_arch: x86_64, out_dir: "out/alma/10/gcc/x86_64/aarch64", rhel_release: ""}
+          - {id: alma10-ppc64le-aarch64, family: el10, image: "almalinux:10", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/alma/10/gcc/ppc64le/aarch64", rhel_release: ""}
+          - {id: alma10-s390x-aarch64, family: el10, image: "almalinux:10", build_arch: aarch64, target_arch: s390x, out_dir: "out/alma/10/gcc/s390x/aarch64", rhel_release: ""}
+          - {id: rocky10-aarch64-x86_64, family: el10, image: "rockylinux:10", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rocky/10/gcc/aarch64/x86_64", rhel_release: ""}
+          - {id: rocky10-ppc64le-x86_64, family: el10, image: "rockylinux:10", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rocky/10/gcc/ppc64le/x86_64", rhel_release: ""}
+          - {id: rocky10-s390x-x86_64, family: el10, image: "rockylinux:10", build_arch: x86_64, target_arch: s390x, out_dir: "out/rocky/10/gcc/s390x/x86_64", rhel_release: ""}
+          - {id: rocky10-x86_64-aarch64, family: el10, image: "rockylinux:10", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rocky/10/gcc/x86_64/aarch64", rhel_release: ""}
+          - {id: rocky10-ppc64le-aarch64, family: el10, image: "rockylinux:10", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rocky/10/gcc/ppc64le/aarch64", rhel_release: ""}
+          - {id: rocky10-s390x-aarch64, family: el10, image: "rockylinux:10", build_arch: aarch64, target_arch: s390x, out_dir: "out/rocky/10/gcc/s390x/aarch64", rhel_release: ""}
+          - {id: rhel10-aarch64-x86_64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rhel/10/gcc/aarch64/x86_64", rhel_release: "10"}
+          - {id: rhel10-ppc64le-x86_64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rhel/10/gcc/ppc64le/x86_64", rhel_release: "10"}
+          - {id: rhel10-s390x-x86_64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: x86_64, target_arch: s390x, out_dir: "out/rhel/10/gcc/s390x/x86_64", rhel_release: "10"}
+          - {id: rhel10-x86_64-aarch64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rhel/10/gcc/x86_64/aarch64", rhel_release: "10"}
+          - {id: rhel10-ppc64le-aarch64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rhel/10/gcc/ppc64le/aarch64", rhel_release: "10"}
+          - {id: rhel10-s390x-aarch64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: aarch64, target_arch: s390x, out_dir: "out/rhel/10/gcc/s390x/aarch64", rhel_release: "10"}
     uses: ./.github/workflows/gcc-pair.yml
     with:
       id: ${{ matrix.id }}
@@ -76,3 +76,42 @@ jobs:
       out_dir: ${{ matrix.out_dir }}
       rhel_release: ${{ matrix.rhel_release }}
     secrets: inherit
+
+  # One shared wisteriabg-gcc RPM per target architecture, placed in
+  # <dist_out_dir>/<target-arch>/ above the per-pair directories.
+  wisteriabg-gcc:
+    name: wisteriabg-gcc-${{ matrix.id }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {id: fc45, image: "fedora:45", dist_out_dir: "out/fc/45/gcc", target_archs: "x86_64 aarch64"}
+          - {id: el9, image: "quay.io/centos/centos:stream9", dist_out_dir: "out/el/9/gcc", target_archs: "x86_64 aarch64 ppc64le s390x"}
+          - {id: alma9, image: "almalinux:9", dist_out_dir: "out/alma/9/gcc", target_archs: "x86_64 aarch64 ppc64le s390x"}
+          - {id: rocky9, image: "rockylinux:9", dist_out_dir: "out/rocky/9/gcc", target_archs: "x86_64 aarch64 ppc64le s390x"}
+          - {id: rhel9, image: "registry.access.redhat.com/ubi9/ubi:9.9", dist_out_dir: "out/rhel/9/gcc", target_archs: "x86_64 aarch64 ppc64le s390x"}
+          - {id: el10, image: "quay.io/centos/centos:stream10", dist_out_dir: "out/el/10/gcc", target_archs: "x86_64 aarch64 ppc64le s390x"}
+          - {id: alma10, image: "almalinux:10", dist_out_dir: "out/alma/10/gcc", target_archs: "x86_64 aarch64 ppc64le s390x"}
+          - {id: rocky10, image: "rockylinux:10", dist_out_dir: "out/rocky/10/gcc", target_archs: "x86_64 aarch64 ppc64le s390x"}
+          - {id: rhel10, image: "registry.access.redhat.com/ubi10/ubi:10.3", dist_out_dir: "out/rhel/10/gcc", target_archs: "x86_64 aarch64 ppc64le s390x"}
+    env:
+      IMAGE: ${{ matrix.image }}
+      DIST_OUT_DIR: ${{ matrix.dist_out_dir }}
+      TARGET_ARCHS: ${{ matrix.target_archs }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}" \
+            -w "${GITHUB_WORKSPACE}" \
+            -e DIST_OUT_DIR \
+            -e TARGET_ARCHS \
+            "${IMAGE}" \
+            bash scripts/gcc/wisteriabg-gcc-build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wisteriabg-gcc-${{ matrix.id }}
+          path: out/
+          if-no-files-found: error

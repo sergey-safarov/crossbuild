@@ -59,6 +59,8 @@ include:
   - {local: .gitlab-ci/pair.yml, inputs: {id: rhel10-x86_64-aarch64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rhel/10/x86_64/aarch64", rhel_release: "10"}}
   - {local: .gitlab-ci/pair.yml, inputs: {id: rhel10-ppc64le-aarch64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rhel/10/ppc64le/aarch64", rhel_release: "10"}}
   - {local: .gitlab-ci/pair.yml, inputs: {id: rhel10-s390x-aarch64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: aarch64, target_arch: s390x, out_dir: "out/rhel/10/s390x/aarch64", rhel_release: "10"}}
+  # Shared wisteriabg-gcc package for each GCC target
+  - {local: .gitlab-ci/wisteriabg-gcc.yml}
   # LLVM fc/45
   - {local: .gitlab-ci/pair.yml, inputs: {id: aarch64-x86_64, family: fedora, image: "fedora:45", build_arch: x86_64, target_arch: aarch64, out_dir: "out/llvm/fc/45/aarch64/x86_64", toolchain: llvm, job_prefix: llvm-}}
 

@@ -66,6 +66,7 @@ The noarch `wisteriabg-gcc` package installs `/usr/bin/wisteriabg-gcc`. That scr
 - Container arch comes from the ELF header of `/usr/bin/bash`.
 - Native arch comes from `/proc/sys/kernel/arch`, which QEMU does not rewrite. On host kernels older than 6.1, such as EL9, the script falls back to the CPU modalias in sysfs, the kernel release string, architecture-specific kernel files, and the available clock sources. `WISTERIABG_NATIVE_ARCH` overrides detection.
 - When both architectures match, the script succeeds and keeps the stock `gcc`. When the matching collection is missing, it fails.
+- Output: one RPM in `out/<dist_name>/<dist_release>/<target-arch>/`, shared by every pair for that target.
 
 ## Source RPMs
 

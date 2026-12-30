@@ -1,0 +1,84 @@
+# One shared wisteriabg-gcc RPM per target architecture, placed in
+# $DIST_OUT_DIR/<target-arch>/ above the per-pair directories.
+.wisteriabg-gcc:
+  stage: build
+  image:
+    docker:
+      platform: linux/amd64
+  script:
+    - bash scripts/gcc/wisteriabg-gcc-build.sh
+  artifacts:
+    paths:
+      - $DIST_OUT_DIR/*/wisteriabg-gcc-*.noarch.rpm
+
+build-wisteriabg-gcc-fc45:
+  extends: .wisteriabg-gcc
+  image:
+    name: "fedora:45"
+  variables:
+    DIST_OUT_DIR: "out/fc/45"
+    TARGET_ARCHS: "x86_64 aarch64"
+
+build-wisteriabg-gcc-el9:
+  extends: .wisteriabg-gcc
+  image:
+    name: "quay.io/centos/centos:stream9"
+  variables:
+    DIST_OUT_DIR: "out/el/9"
+    TARGET_ARCHS: "x86_64 aarch64 ppc64le s390x"
+
+build-wisteriabg-gcc-alma9:
+  extends: .wisteriabg-gcc
+  image:
+    name: "almalinux:9"
+  variables:
+    DIST_OUT_DIR: "out/alma/9"
+    TARGET_ARCHS: "x86_64 aarch64 ppc64le s390x"
+
+build-wisteriabg-gcc-rocky9:
+  extends: .wisteriabg-gcc
+  image:
+    name: "rockylinux:9"
+  variables:
+    DIST_OUT_DIR: "out/rocky/9"
+    TARGET_ARCHS: "x86_64 aarch64 ppc64le s390x"
+
+build-wisteriabg-gcc-rhel9:
+  extends: .wisteriabg-gcc
+  image:
+    name: "registry.access.redhat.com/ubi9/ubi:9.9"
+  variables:
+    DIST_OUT_DIR: "out/rhel/9"
+    TARGET_ARCHS: "x86_64 aarch64 ppc64le s390x"
+
+build-wisteriabg-gcc-el10:
+  extends: .wisteriabg-gcc
+  image:
+    name: "quay.io/centos/centos:stream10"
+  variables:
+    DIST_OUT_DIR: "out/el/10"
+    TARGET_ARCHS: "x86_64 aarch64 ppc64le s390x"
+
+build-wisteriabg-gcc-alma10:
+  extends: .wisteriabg-gcc
+  image:
+    name: "almalinux:10"
+  variables:
+    DIST_OUT_DIR: "out/alma/10"
+    TARGET_ARCHS: "x86_64 aarch64 ppc64le s390x"
+
+build-wisteriabg-gcc-rocky10:
+  extends: .wisteriabg-gcc
+  image:
+    name: "rockylinux:10"
+  variables:
+    DIST_OUT_DIR: "out/rocky/10"
+    TARGET_ARCHS: "x86_64 aarch64 ppc64le s390x"
+
+build-wisteriabg-gcc-rhel10:
+  extends: .wisteriabg-gcc
+  image:
+    name: "registry.access.redhat.com/ubi10/ubi:10.3"
+  variables:
+    DIST_OUT_DIR: "out/rhel/10"
+    TARGET_ARCHS: "x86_64 aarch64 ppc64le s390x"

@@ -44,7 +44,7 @@ build_llvm() {
 
 main() {
   check_pair
-  toolset="wisteriabg-llvm-23"
+  toolset="wisteriabg-llvm-23-${BUILD_ARCH}"
 
   install_deps
   download_srpm

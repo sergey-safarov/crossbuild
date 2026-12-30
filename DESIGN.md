@@ -116,6 +116,7 @@ Fedora 45 LLVM packages use `wisteriabg-llvm-23-<build-arch>`. The target archit
 
 - `wisteriabg-llvm-23-x86_64-runtime`
 - `wisteriabg-llvm-23-x86_64-clang`
+- `wisteriabg-llvm-23-x86_64-clang-analyzer`
 - `wisteriabg-llvm-23-x86_64-lld`
 - `wisteriabg-llvm-23-x86_64-compiler-rt`
 - `wisteriabg-llvm-23-x86_64-buildroot`

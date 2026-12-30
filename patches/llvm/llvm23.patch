@@ -93,7 +93,7 @@
  #region LLVM lit package
  %if %{with python_lit}
  %package -n python%{python3_pkgversion}-lit
-@@ -1468,6 +1521,41 @@
+@@ -1468,6 +1521,49 @@
  %endif
  #endregion libclc packages
  #endregion packages
@@ -110,6 +110,14 @@
 +
 +%description -n wisteriabg-llvm-23-%{_arch}-clang
 +Cross clang that runs on %{_arch} and defaults to %{target_arch}-redhat-linux.
++
++%package -n wisteriabg-llvm-23-%{_arch}-clang-analyzer
++Summary:	Collection static analyzer tools for %{target_arch}-redhat-linux
++Requires:	wisteriabg-llvm-23-%{_arch}-clang = %{version}-%{release}
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-clang-analyzer
++scan-build and related static analysis tools for the %{target_arch} collection.
 +
 +%package -n wisteriabg-llvm-23-%{_arch}-lld
 +Summary:	Collection linker for %{target_arch}-redhat-linux
@@ -135,7 +143,7 @@
 
  #region prep
  %prep
-@@ -1587,6 +1675,7 @@
+@@ -1587,6 +1683,7 @@
  %endif
  #endregion python buildrequires
 
@@ -143,7 +151,7 @@
  #region build
  %build
  # TODO(kkleine): In clang we had this %ifarch s390 s390x aarch64 %ix86 ppc64le
-@@ -3242,6 +3331,126 @@
+@@ -3242,6 +3339,126 @@
  fi
  %endif
  #endregion misc
@@ -270,7 +278,7 @@
 
  #region files
  %define expand_bins() %{lua:
-@@ -3284,6 +3493,7 @@
+@@ -3284,6 +3501,7 @@
  %define expand_includes() %{expand_generic -d %{_includedir} -i %{install_includedir} %*}
  %define expand_datas() %{expand_generic -d %{_datadir} -i %{install_datadir} %*}
 
@@ -278,7 +286,7 @@
  #region LLVM lit files
  %if %{with python_lit}
  %files -n python%{python3_pkgversion}-lit
-@@ -4129,6 +4339,40 @@
+@@ -4129,6 +4347,68 @@
  #endregion polly files
 
  #endregion files
@@ -302,6 +310,34 @@
 +%exclude %{crossbuild_prefix}/lib/clang/%{maj_ver}/lib/
 +%exclude %{crossbuild_prefix}/lib/%{target_arch}-redhat-linux/
 +%{crossbuild_prefix}/share/
++%exclude %{crossbuild_prefix}/bin/scan-build
++%exclude %{crossbuild_prefix}/bin/scan-build-py
++%exclude %{crossbuild_prefix}/bin/analyze-build
++%exclude %{crossbuild_prefix}/bin/intercept-build
++%exclude %{crossbuild_prefix}/bin/scan-view
++%exclude %{crossbuild_prefix}/lib/libscanbuild/
++%exclude %{crossbuild_prefix}/lib/libear/
++%exclude %{crossbuild_prefix}/share/scan-build/
++%exclude %{crossbuild_prefix}/share/scan-view/
++%exclude %{crossbuild_prefix}/share/man/man1/scan-build.1
++
++%files -n wisteriabg-llvm-23-%{_arch}-clang-analyzer
++%{crossbuild_prefix}/bin/scan-build
++%{crossbuild_prefix}/bin/scan-build-py
++%{crossbuild_prefix}/bin/analyze-build
++%{crossbuild_prefix}/bin/intercept-build
++%{crossbuild_prefix}/bin/scan-view
++%{crossbuild_prefix}/lib/libscanbuild/
++%{crossbuild_prefix}/lib/libear/
++%{crossbuild_prefix}/share/scan-build/
++%{crossbuild_prefix}/share/scan-view/
++%{crossbuild_prefix}/share/man/man1/scan-build.1
++%{crossbuild_prefix}/libexec/ccc-analyzer
++%{crossbuild_prefix}/libexec/c++-analyzer
++%{crossbuild_prefix}/libexec/analyze-cc
++%{crossbuild_prefix}/libexec/analyze-c++
++%{crossbuild_prefix}/libexec/intercept-cc
++%{crossbuild_prefix}/libexec/intercept-c++
 +
 +%files -n wisteriabg-llvm-23-%{_arch}-lld
 +%{crossbuild_prefix}/bin/lld

@@ -115,9 +115,18 @@ Stock Fedora `clang` already contains the aarch64 backend. The collection still 
 Fedora 45 LLVM packages use `wisteriabg-llvm-23-<build-arch>`. The target architecture stays in the output path `out/llvm/<dist_name>/<dist_release>/<target-arch>/<build-arch>/` and in the install prefix.
 
 - `wisteriabg-llvm-23-x86_64-runtime`
+- `wisteriabg-llvm-23-x86_64-llvm`
+- `wisteriabg-llvm-23-x86_64-libs`
+- `wisteriabg-llvm-23-x86_64-devel`
+- `wisteriabg-llvm-23-x86_64-static`
 - `wisteriabg-llvm-23-x86_64-clang`
+- `wisteriabg-llvm-23-x86_64-clang-libs`
+- `wisteriabg-llvm-23-x86_64-clang-devel`
 - `wisteriabg-llvm-23-x86_64-clang-analyzer`
+- `wisteriabg-llvm-23-x86_64-clang-tools-extra`
 - `wisteriabg-llvm-23-x86_64-lld`
+- `wisteriabg-llvm-23-x86_64-lld-libs`
+- `wisteriabg-llvm-23-x86_64-lld-devel`
 - `wisteriabg-llvm-23-x86_64-compiler-rt`
 - `wisteriabg-llvm-23-x86_64-buildroot`
 

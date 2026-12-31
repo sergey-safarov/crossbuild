@@ -1,6 +1,6 @@
 @@ -9,6 +9,8 @@
  ## END: Set by rpmautospec
-
+ 
  #region globals
 +%global crossbuild_collection 1
 +%{!?target_arch:%{error:target_arch must be defined}}
@@ -17,7 +17,7 @@
  %define bcond_override_default_lldb 0
  %define bcond_override_default_offload 0
 @@ -499,7 +501,52 @@
-
+ 
  #region packages
  #region main package
 -Name:		%{pkg_name_llvm}
@@ -73,32 +73,65 @@
 @@ -801,9 +848,11 @@
  %global py_reproducible_pyc_path %{buildroot}%{python3_sitelib}
  %endif
-
+ 
 +%if !%{crossbuild_collection}
  Requires:	%{pkg_name_llvm}-libs%{?_isa} = %{version}-%{release}
-
+ 
  Provides:	llvm(major) = %{maj_ver}
 +%endif
-
+ 
  %description
  LLVM is a compiler infrastructure designed for compile-time, link-time,
 @@ -812,6 +861,7 @@
  tools as well as libraries with equivalent functionality.
  #endregion main package
-
+ 
 +%if !%{crossbuild_collection}
  #region LLVM lit package
  %if %{with python_lit}
  %package -n python%{python3_pkgversion}-lit
-@@ -1468,6 +1518,49 @@
+@@ -1468,6 +1518,127 @@
  %endif
  #endregion libclc packages
  #endregion packages
 +%endif
 +
 +%if %{crossbuild_collection}
++%package -n wisteriabg-llvm-23-%{_arch}-llvm
++Summary:	Collection LLVM tools for %{target_arch}-redhat-linux
++Requires:	wisteriabg-llvm-23-%{_arch}-libs = %{version}-%{release}
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-llvm
++LLVM tools that run on %{_arch} for the %{target_arch} collection.
++
++%package -n wisteriabg-llvm-23-%{_arch}-libs
++Summary:	Collection LLVM shared libraries
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-libs
++Shared LLVM libraries for the %{target_arch} collection.
++
++%package -n wisteriabg-llvm-23-%{_arch}-devel
++Summary:	Collection LLVM development files
++Requires:	wisteriabg-llvm-23-%{_arch}-llvm = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-%{_arch}-libs = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-%{_arch}-static = %{version}-%{release}
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-devel
++LLVM headers, llvm-config, and unversioned libraries for the %{target_arch} collection.
++
++%package -n wisteriabg-llvm-23-%{_arch}-static
++Summary:	Collection LLVM static libraries
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-static
++Static LLVM libraries for the %{target_arch} collection.
++
 +%package -n wisteriabg-llvm-23-%{_arch}-clang
 +Summary:	Collection C compiler for %{target_arch}-redhat-linux
++Requires:	wisteriabg-llvm-23-%{_arch}-clang-libs = %{version}-%{release}
 +Requires:	wisteriabg-llvm-23-%{_arch}-lld = %{version}-%{release}
 +Requires:	wisteriabg-llvm-23-%{_arch}-compiler-rt = %{version}-%{release}
 +Requires:	wisteriabg-llvm-23-%{_arch}-buildroot = %{version}-%{release}
@@ -108,6 +141,25 @@
 +%description -n wisteriabg-llvm-23-%{_arch}-clang
 +Cross clang that runs on %{_arch} and defaults to %{target_arch}-redhat-linux.
 +
++%package -n wisteriabg-llvm-23-%{_arch}-clang-libs
++Summary:	Collection clang shared libraries
++Requires:	wisteriabg-llvm-23-%{_arch}-libs = %{version}-%{release}
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-clang-libs
++Shared clang libraries and resource headers for the %{target_arch} collection.
++
++%package -n wisteriabg-llvm-23-%{_arch}-clang-devel
++Summary:	Collection clang development files
++Requires:	wisteriabg-llvm-23-%{_arch}-clang = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-%{_arch}-clang-libs = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-%{_arch}-clang-tools-extra = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-%{_arch}-devel = %{version}-%{release}
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-clang-devel
++Clang headers and unversioned libraries for the %{target_arch} collection.
++
 +%package -n wisteriabg-llvm-23-%{_arch}-clang-analyzer
 +Summary:	Collection static analyzer tools for %{target_arch}-redhat-linux
 +Requires:	wisteriabg-llvm-23-%{_arch}-clang = %{version}-%{release}
@@ -116,12 +168,38 @@
 +%description -n wisteriabg-llvm-23-%{_arch}-clang-analyzer
 +scan-build and related static analysis tools for the %{target_arch} collection.
 +
++%package -n wisteriabg-llvm-23-%{_arch}-clang-tools-extra
++Summary:	Collection extra clang tools for %{target_arch}-redhat-linux
++Requires:	wisteriabg-llvm-23-%{_arch}-clang-libs = %{version}-%{release}
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-clang-tools-extra
++Extra clang tools such as clang-format for the %{target_arch} collection.
++
 +%package -n wisteriabg-llvm-23-%{_arch}-lld
 +Summary:	Collection linker for %{target_arch}-redhat-linux
++Requires:	wisteriabg-llvm-23-%{_arch}-lld-libs = %{version}-%{release}
 +AutoReqProv:	no
 +
 +%description -n wisteriabg-llvm-23-%{_arch}-lld
 +Cross lld for the %{target_arch} collection.
++
++%package -n wisteriabg-llvm-23-%{_arch}-lld-libs
++Summary:	Collection LLD shared libraries
++Requires:	wisteriabg-llvm-23-%{_arch}-libs = %{version}-%{release}
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-lld-libs
++Shared LLD libraries for the %{target_arch} collection.
++
++%package -n wisteriabg-llvm-23-%{_arch}-lld-devel
++Summary:	Collection LLD development files
++Requires:	wisteriabg-llvm-23-%{_arch}-lld = %{version}-%{release}
++Requires:	wisteriabg-llvm-23-%{_arch}-lld-libs = %{version}-%{release}
++AutoReqProv:	no
++
++%description -n wisteriabg-llvm-23-%{_arch}-lld-devel
++LLD headers and unversioned libraries for the %{target_arch} collection.
 +
 +%package -n wisteriabg-llvm-23-%{_arch}-compiler-rt
 +Summary:	Collection %{target_arch} compiler-rt builtins
@@ -137,18 +215,18 @@
 +%description -n wisteriabg-llvm-23-%{_arch}-buildroot
 +Build-architecture glibc and compiler libraries installed beside the target root.
 +%endif
-
+ 
  #region prep
  %prep
-@@ -1587,6 +1680,7 @@
+@@ -1587,6 +1758,7 @@
  %endif
  #endregion python buildrequires
-
+ 
 +%if !%{crossbuild_collection}
  #region build
  %build
  # TODO(kkleine): In clang we had this %ifarch s390 s390x aarch64 %ix86 ppc64le
-@@ -3242,6 +3336,128 @@
+@@ -3242,6 +3414,128 @@
  fi
  %endif
  #endregion misc
@@ -274,51 +352,93 @@
 +# Collection install post stays off, so strip DWARF from native static archives here.
 +find %{buildroot}%{crossbuild_prefix}/lib -maxdepth 1 -type f -name '*.a' -exec strip -g {} +
 +%endif
-
+ 
  #region files
  %define expand_bins() %{lua:
-@@ -3284,6 +3500,7 @@
+@@ -3284,6 +3578,7 @@
  %define expand_includes() %{expand_generic -d %{_includedir} -i %{install_includedir} %*}
  %define expand_datas() %{expand_generic -d %{_datadir} -i %{install_datadir} %*}
-
+ 
 +%if !%{crossbuild_collection}
  #region LLVM lit files
  %if %{with python_lit}
  %files -n python%{python3_pkgversion}-lit
-@@ -4129,6 +4346,68 @@
+@@ -4129,6 +4424,141 @@
  #endregion polly files
-
+ 
  #endregion files
 +%endif
 +
 +%if %{crossbuild_collection}
 +%files
 +%{crossbuild_root}/enable
++%dir %{crossbuild_root}
++%dir %{crossbuild_root}/root
++%dir %{crossbuild_prefix}
++%dir %{crossbuild_prefix}/bin
++%dir %{crossbuild_prefix}/include
++%dir %{crossbuild_prefix}/lib
++%dir %{crossbuild_prefix}/libexec
++%dir %{crossbuild_prefix}/share
++%dir %{crossbuild_prefix}/share/man
++%dir %{crossbuild_prefix}/share/man/man1
++
++%files -n wisteriabg-llvm-23-%{_arch}-llvm
++%{crossbuild_prefix}/bin/llvm-*
++%exclude %{crossbuild_prefix}/bin/llvm-config
++%{crossbuild_prefix}/bin/dsymutil
++%{crossbuild_prefix}/bin/llc
++%{crossbuild_prefix}/bin/lli
++%{crossbuild_prefix}/bin/llubi
++%{crossbuild_prefix}/bin/opt
++%{crossbuild_prefix}/bin/reduce-chunk-list
++%{crossbuild_prefix}/bin/sancov
++%{crossbuild_prefix}/bin/sanstats
++%{crossbuild_prefix}/bin/verify-uselistorder
++%{crossbuild_prefix}/share/opt-viewer/
++
++%files -n wisteriabg-llvm-23-%{_arch}-libs
++%{crossbuild_prefix}/lib/libLLVM.so.%{maj_ver}.%{min_ver}
++%{crossbuild_prefix}/lib/libLLVM-%{maj_ver}.so
++%{crossbuild_prefix}/lib/libLTO.so*
++%{crossbuild_prefix}/lib/libRemarks.so*
++
++%files -n wisteriabg-llvm-23-%{_arch}-devel
++%{crossbuild_prefix}/bin/llvm-config
++%{crossbuild_prefix}/include/llvm/
++%{crossbuild_prefix}/include/llvm-c/
++%{crossbuild_prefix}/lib/libLLVM.so
++%dir %{crossbuild_prefix}/lib/cmake
++%{crossbuild_prefix}/lib/cmake/llvm/
++
++%files -n wisteriabg-llvm-23-%{_arch}-static
++%{crossbuild_prefix}/lib/libLLVM*.a
 +
 +%files -n wisteriabg-llvm-23-%{_arch}-clang
-+%{crossbuild_prefix}/bin/*
-+%exclude %{crossbuild_prefix}/bin/lld
-+%exclude %{crossbuild_prefix}/bin/lld-*
-+%exclude %{crossbuild_prefix}/bin/ld
-+%exclude %{crossbuild_prefix}/bin/ld.lld
-+%exclude %{crossbuild_prefix}/bin/ld64.lld
-+%exclude %{crossbuild_prefix}/bin/lld-link
-+%exclude %{crossbuild_prefix}/bin/wasm-ld
-+%{crossbuild_prefix}/include/
-+%{crossbuild_prefix}/lib/
-+%exclude %{crossbuild_prefix}/lib/clang/%{maj_ver}/lib/
-+%exclude %{crossbuild_prefix}/lib/%{target_arch}-redhat-linux/
-+%{crossbuild_prefix}/share/
-+%exclude %{crossbuild_prefix}/bin/scan-build
-+%exclude %{crossbuild_prefix}/bin/scan-build-py
-+%exclude %{crossbuild_prefix}/bin/analyze-build
-+%exclude %{crossbuild_prefix}/bin/intercept-build
-+%exclude %{crossbuild_prefix}/bin/scan-view
-+%exclude %{crossbuild_prefix}/lib/libscanbuild/
-+%exclude %{crossbuild_prefix}/lib/libear/
-+%exclude %{crossbuild_prefix}/share/scan-build/
-+%exclude %{crossbuild_prefix}/share/scan-view/
-+%exclude %{crossbuild_prefix}/share/man/man1/scan-build.1
++%{crossbuild_prefix}/bin/clang
++%{crossbuild_prefix}/bin/clang++
++%{crossbuild_prefix}/bin/clang-%{maj_ver}
++%{crossbuild_prefix}/bin/clang-cl
++%{crossbuild_prefix}/bin/clang-cpp
++%{crossbuild_prefix}/bin/clang-scan-deps
++%{crossbuild_prefix}/bin/cc
++%{crossbuild_prefix}/bin/clang.cfg
++%{crossbuild_prefix}/bin/clang++.cfg
++
++%files -n wisteriabg-llvm-23-%{_arch}-clang-libs
++%dir %{crossbuild_prefix}/lib/clang
++%dir %{crossbuild_prefix}/lib/clang/%{maj_ver}
++%{crossbuild_prefix}/lib/clang/%{maj_ver}/include/
++%{crossbuild_prefix}/lib/libclang.so.%{maj_ver}*
++%{crossbuild_prefix}/lib/libclang-cpp.so.%{maj_ver}*
++
++%files -n wisteriabg-llvm-23-%{_arch}-clang-devel
++%{crossbuild_prefix}/bin/clang-tblgen
++%{crossbuild_prefix}/include/clang/
++%{crossbuild_prefix}/include/clang-c/
++%{crossbuild_prefix}/lib/libclang.so
++%{crossbuild_prefix}/lib/libclang-cpp.so
++%{crossbuild_prefix}/lib/cmake/clang/
 +
 +%files -n wisteriabg-llvm-23-%{_arch}-clang-analyzer
 +%{crossbuild_prefix}/bin/scan-build
@@ -338,6 +458,29 @@
 +%{crossbuild_prefix}/libexec/intercept-cc
 +%{crossbuild_prefix}/libexec/intercept-c++
 +
++%files -n wisteriabg-llvm-23-%{_arch}-clang-tools-extra
++%{crossbuild_prefix}/bin/amdgpu-arch
++%{crossbuild_prefix}/bin/clang-check
++%{crossbuild_prefix}/bin/clang-extdef-mapping
++%{crossbuild_prefix}/bin/clang-format
++%{crossbuild_prefix}/bin/clang-installapi
++%{crossbuild_prefix}/bin/clang-linker-wrapper
++%{crossbuild_prefix}/bin/clang-nvlink-wrapper
++%{crossbuild_prefix}/bin/clang-offload-bundler
++%{crossbuild_prefix}/bin/clang-offload-packager
++%{crossbuild_prefix}/bin/clang-refactor
++%{crossbuild_prefix}/bin/clang-repl
++%{crossbuild_prefix}/bin/clang-ssaf-analyzer
++%{crossbuild_prefix}/bin/clang-ssaf-format
++%{crossbuild_prefix}/bin/clang-ssaf-linker
++%{crossbuild_prefix}/bin/clang-sycl-linker
++%{crossbuild_prefix}/bin/diagtool
++%{crossbuild_prefix}/bin/git-clang-format
++%{crossbuild_prefix}/bin/hmaptool
++%{crossbuild_prefix}/bin/nvptx-arch
++%{crossbuild_prefix}/bin/offload-arch
++%{crossbuild_prefix}/share/clang/
++
 +%files -n wisteriabg-llvm-23-%{_arch}-lld
 +%{crossbuild_prefix}/bin/lld
 +%{crossbuild_prefix}/bin/ld.lld
@@ -345,12 +488,20 @@
 +%{crossbuild_prefix}/bin/lld-link
 +%{crossbuild_prefix}/bin/wasm-ld
 +
++%files -n wisteriabg-llvm-23-%{_arch}-lld-libs
++%{crossbuild_prefix}/lib/liblld*.so.%{maj_ver}.%{min_ver}
++
++%files -n wisteriabg-llvm-23-%{_arch}-lld-devel
++%{crossbuild_prefix}/include/lld/
++%{crossbuild_prefix}/lib/liblld*.so
++%{crossbuild_prefix}/lib/cmake/lld/
++
 +%files -n wisteriabg-llvm-23-%{_arch}-compiler-rt
 +%{crossbuild_prefix}/lib/clang/%{maj_ver}/lib/
 +
 +%files -n wisteriabg-llvm-23-%{_arch}-buildroot
 +%{crossbuild_libdir}
 +%endif
-
+ 
  %changelog
  ## START: Generated by rpmautospec

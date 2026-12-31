@@ -38,7 +38,15 @@ check_stock_clang() {
 
 # Install the built collection RPMs without replacing /usr/bin/clang.
 install_toolset() {
-  rpm -Uvh --ignorearch --nosignature --nodigest "$OUT_DIR"/"${toolset}"-*.rpm
+  local rpms=()
+  local rpm
+  for rpm in "$OUT_DIR"/"${toolset}"-*.rpm; do
+    case "$rpm" in
+      *debuginfo*|*debugsource*) continue ;;
+    esac
+    rpms+=("$rpm")
+  done
+  rpm -Uvh --ignorearch --nosignature --nodigest "${rpms[@]}"
   file -L /usr/bin/clang | grep -q "$target_file"
 }
 

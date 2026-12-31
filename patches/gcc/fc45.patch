@@ -117,7 +117,7 @@
  %build
 
  # Undo the broken autoconf change in recent Fedora versions
-@@ -5176,6 +5236,97 @@
+@@ -5176,6 +5236,99 @@
  %dnl build_cross
  %endif
 
@@ -165,6 +165,8 @@
 +    ln -sfn %{target_arch}-redhat-linux-$t %{buildroot}%{crossbuild_prefix}/bin/$t
 +  fi
 +done
++# Match Fedora gcc.spec: /usr/bin/cc is a symlink to gcc.
++ln -sfn gcc %{buildroot}%{crossbuild_prefix}/bin/cc
 +install -d %{buildroot}%{crossbuild_root}
 +cat > %{buildroot}%{crossbuild_root}/enable << EOF
 +export PATH=%{crossbuild_root}/root/usr/bin\${PATH:+:\$PATH}

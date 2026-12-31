@@ -47,6 +47,7 @@ verify_toolchain() {
   . "/opt/crossbuild/${TARGET_ARCH}-${BUILD_ARCH}/enable"
   file /usr/bin/gcc | grep -q "$target_file"
   file -L "$(command -v gcc)" | grep -q "$build_file"
+  file -L "$(command -v cc)" | grep -q "$build_file"
   file -L "$(command -v as)" | grep -q "$build_file"
   file -L "$(command -v ld)" | grep -q "$build_file"
   file -L "$(gcc -print-prog-name=cc1)" | grep -q "$build_file"

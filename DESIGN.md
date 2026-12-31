@@ -75,7 +75,7 @@ The noarch `wisteriabg-gcc` package installs `/usr/bin/wisteriabg-gcc`. That scr
 
 glibc is not rebuilt. The builder uses `sysroot-aarch64-fc45-glibc`. The target container keeps its own `glibc` and `glibc-devel`.
 
-Fedora `gcc.spec` already has cross support for the four targets, disabled by `%global build_cross 0`. Fedora `binutils.spec` cross builds are disabled by `%bcond_with crossbuilds`. Those paths are the starting point. The collection still needs its own prefix, unprefixed `gcc` after enable, and a runtime sysroot of `/`.
+Fedora `gcc.spec` already has cross support for the four targets, disabled by `%global build_cross 0`. Fedora `binutils.spec` cross builds are disabled by `%bcond_with crossbuilds`. Those paths are the starting point. The collection still needs its own prefix, unprefixed `gcc` and `cc` after enable, and a runtime sysroot of `/`.
 
 ## Patch rule
 

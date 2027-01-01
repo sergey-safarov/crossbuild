@@ -245,7 +245,7 @@
  %build
  %{export_rust_env}
  
-@@ -1363,6 +1496,273 @@
+@@ -1363,6 +1496,282 @@
  %{_fileattrsdir}/cargo_vendor.attr
  %{_rpmconfigdir}/cargo_vendor.prov
  %endif
@@ -382,7 +382,7 @@
 +
 +# Host linker files for Cargo build scripts and procedural macros.
 +host=%{buildroot}%{crossbuild_root}/buildroot/host
-+mkdir -p "$host/usr/bin" "$host/usr/lib" "$host/usr/lib64" "$host/usr/libexec" "$host/usr/include" "$host/lib" "$host/lib64"
++mkdir -p "$host/usr/bin" "$host/usr/lib" "$host/usr/lib64" "$host/usr/libexec" "$host/usr/include"
 +cp -aL /usr/bin/gcc /usr/bin/g++ /usr/bin/cc /usr/bin/c++ "$host/usr/bin/"
 +# collect2 searches PATH for ld. Copy the real host linker; /usr/bin/ld is an
 +# alternatives symlink that resolves to the container arch inside the target image.
@@ -393,21 +393,30 @@
 +cp -a /usr/libexec/gcc "$host/usr/libexec/"
 +cp -a /usr/lib/gcc "$host/usr/lib/"
 +cp -a /usr/include/. "$host/usr/include/"
++# rustc still passes -lutil -lrt -lpthread -ldl. Fedora 45 glibc ships those as
++# compatibility archives. libm.so is a linker script naming /lib64/libm.so.6 and
++# /lib64/libmvec.so.1, so those runtime objects must be visible through merged-usr.
 +for f in /usr/lib64/crt*.o /usr/lib64/Scrt1.o /usr/lib64/rcrt1.o /usr/lib64/gcrt1.o \
 +         /usr/lib64/libc_nonshared.a /usr/lib64/libgcc_s.so* /lib64/libgcc_s.so* \
 +         /usr/lib/gcc/%{_arch}-redhat-linux/*/libgcc.a \
 +         /usr/lib64/libc.so /usr/lib64/libc.so.6 /usr/lib64/libm.so /usr/lib64/libm.so.6 \
-+         /lib64/libc.so.6 /lib64/ld-linux-x86-64.so.2 /lib/ld-linux-aarch64.so.1; do
++         /usr/lib64/libmvec.so.1 /usr/lib64/libutil.a /usr/lib64/librt.a \
++         /usr/lib64/libpthread.a /usr/lib64/libdl.a \
++         /usr/lib64/libutil.so.1 /usr/lib64/librt.so.1 /usr/lib64/libpthread.so.0 \
++         /usr/lib64/libdl.so.2 \
++         /lib64/libc.so.6 /lib64/libm.so.6 /lib64/ld-linux-x86-64.so.2 \
++         /lib/ld-linux-aarch64.so.1; do
 +  [ -e "$f" ] || continue
 +  case "$f" in
-+    /lib64/*|/lib/*) cp -aL "$f" "$host/lib64/" 2>/dev/null || cp -aL "$f" "$host/lib/" ;;
-+    /usr/lib64/*) cp -aL "$f" "$host/usr/lib64/" ;;
++    /usr/lib64/*|/lib64/*) cp -aL "$f" "$host/usr/lib64/" ;;
++    /lib/*) cp -aL "$f" "$host/usr/lib/" ;;
 +    *) cp -aL "$f" "$host/usr/lib/gcc/%{_arch}-redhat-linux/" ;;
 +  esac
 +done
 +# Recreate the merged-usr layout expected by the host gcc driver.
-+ln -sfn usr/lib64 "$host/lib64"
-+ln -sfn usr/lib "$host/lib"
++# Copy into usr/lib64 first: ln cannot replace a populated lib64 directory.
++ln -s usr/lib64 "$host/lib64"
++ln -s usr/lib "$host/lib"
 +# The copied host gcc and cc1 must run with the collection loader.
 +find "$host" -type f -exec file {} + | awk -F: '/ELF [0-9]+-bit/ {print $1}' > host-elf.list
 +while read -r elf; do

@@ -213,7 +213,7 @@
 +AutoReqProv:	no
 +
 +%description -n wisteriabg-llvm-23-%{_arch}-buildroot
-+Build-architecture glibc and compiler libraries installed beside the target root.
++Build-architecture glibc and host libraries installed beside the target root.
 +%endif
  
  #region prep
@@ -226,7 +226,7 @@
  #region build
  %build
  # TODO(kkleine): In clang we had this %ifarch s390 s390x aarch64 %ix86 ppc64le
-@@ -3242,6 +3414,128 @@
+@@ -3242,6 +3414,127 @@
  fi
  %endif
  #endregion misc
@@ -334,28 +334,27 @@
 +  ldd "$elf" | awk '/=> \// {print $3} /^\// {print $1}'
 +done < elf.list | sort -u | while read -r lib; do
 +  [ -e "$lib" ] || continue
++  # Keep collection shared libraries in the prefix; copy only host runtime libs.
++  case "$lib" in
++    %{buildroot}%{crossbuild_prefix}/*) continue ;;
++  esac
++  [ -e "%{buildroot}%{crossbuild_prefix}/lib/$(basename "$lib")" ] && continue
 +  cp -aL "$lib" %{buildroot}%{crossbuild_libdir}/
 +done
 +while read -r elf; do
 +  if %{_bindir}/patchelf --print-interpreter "$elf" >/dev/null 2>&1; then
-+    %{_bindir}/patchelf --set-interpreter %{crossbuild_interp} --set-rpath %{crossbuild_libdir} "$elf"
++    %{_bindir}/patchelf --set-interpreter %{crossbuild_interp} --set-rpath %{crossbuild_prefix}/lib:%{crossbuild_libdir} "$elf"
 +  elif file "$elf" | grep -q 'shared object'; then
-+    %{_bindir}/patchelf --set-rpath %{crossbuild_libdir} "$elf"
++    %{_bindir}/patchelf --set-rpath %{crossbuild_prefix}/lib:%{crossbuild_libdir} "$elf"
 +  fi
 +done < elf.list
-+find %{buildroot}%{crossbuild_libdir} -type f -exec file {} + | awk -F: '/shared object/ {print $1}' | while read -r elf; do
-+  case "$(basename "$elf")" in
-+    ld-linux*|libc.so*|libm.so*|libgcc_s.so*|libstdc++.so*|libz.so*|libzstd.so*|libffi.so*) continue ;;
-+  esac
-+  %{_bindir}/patchelf --set-rpath %{crossbuild_libdir} "$elf"
-+done
 +# Collection install post stays off, so strip DWARF from native static archives here.
 +find %{buildroot}%{crossbuild_prefix}/lib -maxdepth 1 -type f -name '*.a' -exec strip -g {} +
 +%endif
  
  #region files
  %define expand_bins() %{lua:
-@@ -3284,6 +3578,7 @@
+@@ -3284,6 +3577,7 @@
  %define expand_includes() %{expand_generic -d %{_includedir} -i %{install_includedir} %*}
  %define expand_datas() %{expand_generic -d %{_datadir} -i %{install_datadir} %*}
  
@@ -363,7 +362,7 @@
  #region LLVM lit files
  %if %{with python_lit}
  %files -n python%{python3_pkgversion}-lit
-@@ -4129,6 +4424,141 @@
+@@ -4129,6 +4423,142 @@
  #endregion polly files
  
  #endregion files
@@ -484,6 +483,7 @@
 +%files -n wisteriabg-llvm-23-%{_arch}-lld
 +%{crossbuild_prefix}/bin/lld
 +%{crossbuild_prefix}/bin/ld.lld
++%{crossbuild_prefix}/bin/ld64.lld
 +%{crossbuild_prefix}/bin/ld
 +%{crossbuild_prefix}/bin/lld-link
 +%{crossbuild_prefix}/bin/wasm-ld

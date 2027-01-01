@@ -1,11 +1,22 @@
 # Shared helpers for the llvm2 distro LLVM unpack pipeline.
 # Family scripts source this file after setting any distro-specific hooks.
 
-LLVM_RELEASE=23
-CROSSBUILD_ROOT=/opt/crossbuild/llvm-${LLVM_RELEASE}
-CROSSBUILD_PREFIX=${CROSSBUILD_ROOT}/root/usr
-CROSSBUILD_LIBDIR=${CROSSBUILD_ROOT}/buildroot/lib64
-LLVM2_TOOLSET=wisteriabg-llvm-23
+# LLVM_RELEASE comes from the distro llvm RPM. Fedora 45 and CentOS Stream 10
+# ship 23. AlmaLinux 10, Rocky Linux 10, and RHEL 10 ship 22.
+LLVM_RELEASE=
+CROSSBUILD_ROOT=
+CROSSBUILD_PREFIX=
+CROSSBUILD_LIBDIR=
+LLVM2_TOOLSET=
+
+# Set the collection prefix and package names from the distro LLVM major.
+set_llvm2_release() {
+  LLVM_RELEASE=$1
+  CROSSBUILD_ROOT=/opt/crossbuild/llvm-${LLVM_RELEASE}
+  CROSSBUILD_PREFIX=${CROSSBUILD_ROOT}/root/usr
+  CROSSBUILD_LIBDIR=${CROSSBUILD_ROOT}/buildroot/lib64
+  LLVM2_TOOLSET=wisteriabg-llvm-${LLVM_RELEASE}
+}
 
 # Known LLVM static backend prefixes.
 LLVM2_ALL_BACKENDS="AArch64 AMDGPU ARM AVR BPF Hexagon Lanai LoongArch Mips MSP430 NVPTX PowerPC RISCV Sparc SPIRV SystemZ VE WebAssembly X86 XCore"
@@ -84,17 +95,55 @@ unpack_rpm() {
   rpm2cpio "$rpm" | (cd "$dest" && cpio -idmu --quiet)
 }
 
+# Fail unless DIR contains at least one RPM.
+require_rpms() {
+  local dir=$1
+  local rpms=()
+  shopt -s nullglob
+  rpms=("$dir"/*.rpm)
+  shopt -u nullglob
+  if [ "${#rpms[@]}" -eq 0 ]; then
+    echo "no RPMs in $dir" >&2
+    exit 1
+  fi
+}
+
+# Read the newest downloaded distro llvm RPM and set the collection major.
+detect_downloaded_llvm() {
+  local rpm version major best_major=0
+  local rpms=()
+  shopt -s nullglob
+  rpms=("$LLVM2_RPMDIR"/llvm-[0-9]*.rpm)
+  shopt -u nullglob
+  if [ "${#rpms[@]}" -eq 0 ]; then
+    echo "llvm RPM is missing from $LLVM2_RPMDIR" >&2
+    exit 1
+  fi
+  for rpm in "${rpms[@]}"; do
+    version="$(rpm -qp --qf '%{VERSION}' "$rpm")"
+    major="${version%%.*}"
+    if [ "$major" -gt "$best_major" ]; then
+      best_major=$major
+      LLVM2_VERSION=$version
+    fi
+  done
+  set_llvm2_release "$best_major"
+}
+
 # Download and unpack the build-arch distro LLVM packages.
 download_and_unpack_build_packages() {
   local rpm
   mkdir -p "$LLVM2_RPMDIR" "$LLVM2_UNPACK"
   dnf -y download --forcearch="$BUILD_ARCH" --destdir="$LLVM2_RPMDIR" \
     "${LLVM2_BUILD_PACKAGES[@]}"
-  # Keep the build-arch LLVM 23 packages if dnf also fetched another arch or major.
+  # Keep the build-arch packages if dnf also fetched another arch.
   find "$LLVM2_RPMDIR" -maxdepth 1 -type f -name '*.rpm' \
     ! -name "*.${BUILD_ARCH}.rpm" ! -name '*.noarch.rpm' -delete
+  detect_downloaded_llvm
+  # Drop older majors that dnf also fetched, including Stream 10 noarch leftovers.
   find "$LLVM2_RPMDIR" -maxdepth 1 -type f -name '*.rpm' \
     ! -name "*-${LLVM_RELEASE}.*" -delete
+  require_rpms "$LLVM2_RPMDIR"
   for rpm in "$LLVM2_RPMDIR"/*.rpm; do
     unpack_rpm "$rpm" "$LLVM2_UNPACK"
   done
@@ -107,9 +156,14 @@ download_and_unpack_target_compiler_rt() {
     [ "$arch" = "$BUILD_ARCH" ] && continue
     destdir="${LLVM2_RPMDIR}/rt-${arch}"
     mkdir -p "$destdir"
+    # Host-arch metadata stays cached after the build-arch download.
+    dnf clean all
     dnf -y download --forcearch="$arch" --destdir="$destdir" compiler-rt
     find "$destdir" -maxdepth 1 -type f -name '*.rpm' \
       ! -name "*.${arch}.rpm" -delete
+    find "$destdir" -maxdepth 1 -type f -name '*.rpm' \
+      ! -name "*-${LLVM_RELEASE}.*" -delete
+    require_rpms "$destdir"
     for rpm in "$destdir"/*.rpm; do
       unpack_rpm "$rpm" "$LLVM2_UNPACK"
     done
@@ -252,7 +306,8 @@ relocate_unpacked_tree() {
   local src dest base dir llvm_root
   mkdir -p "$LLVM2_STAGE${CROSSBUILD_PREFIX}"/{bin,include,lib,libexec,share}
   # Distro tools and headers live in /usr/bin and /usr/include.
-  # llvm23/bin and llvm23/include are mostly relative symlinks to those paths.
+  # llvm${LLVM_RELEASE}/bin and llvm${LLVM_RELEASE}/include are mostly relative
+  # symlinks to those paths.
   copy_relocated_tree "$LLVM2_UNPACK/usr/bin" "$LLVM2_STAGE${CROSSBUILD_PREFIX}/bin"
   copy_relocated_tree "$LLVM2_UNPACK/usr/include" "$LLVM2_STAGE${CROSSBUILD_PREFIX}/include"
   for llvm_root in \
@@ -308,7 +363,7 @@ relocate_unpacked_tree() {
   ln -sfn lib "$LLVM2_STAGE${CROSSBUILD_PREFIX}/lib64"
   ln -sfn clang "$LLVM2_STAGE${CROSSBUILD_PREFIX}/bin/cc"
   ln -sfn ld.lld "$LLVM2_STAGE${CROSSBUILD_PREFIX}/bin/ld"
-  # Distro clang may ship as clang-23 with a clang symlink.
+  # Distro clang may ship as clang-${LLVM_RELEASE} with a clang symlink.
   if [ ! -e "$LLVM2_STAGE${CROSSBUILD_PREFIX}/bin/clang" ] && \
      [ -e "$LLVM2_STAGE${CROSSBUILD_PREFIX}/bin/clang-${LLVM_RELEASE}" ]; then
     ln -sfn "clang-${LLVM_RELEASE}" "$LLVM2_STAGE${CROSSBUILD_PREFIX}/bin/clang"
@@ -391,21 +446,11 @@ patchelf_collection() {
   done < "$LLVM2_STAGE/elf.list"
 }
 
-# Read Version from the unpacked distro llvm RPM.
-detect_llvm_version() {
-  local rpm
-  for rpm in "$LLVM2_RPMDIR"/llvm-[0-9]*.rpm; do
-    LLVM2_VERSION="$(rpm -qp --qf '%{VERSION}' "$rpm")"
-    return 0
-  done
-  echo "llvm RPM is missing from $LLVM2_RPMDIR" >&2
-  exit 1
-}
-
 # Build the runtime and buildroot RPMs from the staged tree.
 build_collection_rpms() {
   export LLVM2_STAGE
   rpmbuild -bb --nodeps \
+    --define "llvm_release ${LLVM_RELEASE}" \
     --define "llvm2_version ${LLVM2_VERSION}" \
     --define "_topdir ${LLVM2_TOPDIR}" \
     packages/llvm2/wisteriabg-llvm-23.spec
@@ -430,9 +475,10 @@ build_llvm2() {
   keep_backends
   download_and_unpack_build_packages
   download_and_unpack_target_compiler_rt
+  # Restore host-arch metadata after the target compiler-rt downloads.
+  dnf clean all
   # Install the build-arch packages so ldd can resolve host libraries such as libedit.
   dnf -y install "$LLVM2_RPMDIR"/*.rpm
-  detect_llvm_version
   relocate_unpacked_tree
   prune_static_backends
   copy_root_libs
@@ -448,6 +494,23 @@ verify_install_deps() {
 # Confirm stock clang is a TARGET_ARCH binary before installing the toolset.
 check_stock_clang() {
   file -L /usr/bin/clang | grep -q "$target_file"
+}
+
+# Read the collection major from the built runtime RPM.
+detect_built_llvm2_release() {
+  local rpm name
+  local rpms=()
+  shopt -s nullglob
+  rpms=("$OUT_DIR"/wisteriabg-llvm-*-runtime-*.rpm)
+  shopt -u nullglob
+  if [ "${#rpms[@]}" -eq 0 ]; then
+    echo "llvm2 runtime RPM is missing from $OUT_DIR" >&2
+    exit 1
+  fi
+  rpm="${rpms[0]}"
+  name="${rpm##*/}"
+  name="${name#wisteriabg-llvm-}"
+  set_llvm2_release "${name%%-runtime-*}"
 }
 
 # Install the built collection RPMs without replacing /usr/bin/clang.
@@ -502,6 +565,7 @@ verify_llvm2() {
   target_file="$(get_target_file)"
   build_file="$(get_build_file)"
   verify_install_deps
+  detect_built_llvm2_release
   check_stock_clang
   install_llvm2_toolset
   verify_llvm2_toolchain

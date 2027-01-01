@@ -155,15 +155,17 @@ For `ppc64le`, the collection uses the `PowerPC` backend, the IEEE 128-bit `long
 
 The GitHub Actions `llvm2` workflow unpacks distro LLVM binary RPMs instead of rebuilding the source RPM. One build-arch RPM set serves every pipeline target of that distro. Fedora 45 keeps the `X86`, `AArch64`, and `BPF` static backends. The EL10 family also keeps `PowerPC` and `SystemZ`. Distro `libLLVM.so` still contains the distro backend list.
 
-- Install prefix: `/opt/crossbuild/llvm-23/root/usr/bin/clang`
-- Enable script: `/opt/crossbuild/llvm-23/enable`
-- Buildroot: `/opt/crossbuild/llvm-23/buildroot/lib64`
+The collection major follows the distro LLVM RPM. Fedora 45 and CentOS Stream 10 ship LLVM 23. AlmaLinux 10, Rocky Linux 10, and RHEL 10 ship LLVM 22.
+
+- Install prefix: `/opt/crossbuild/llvm-<major>/root/usr/bin/clang`
+- Enable script: `/opt/crossbuild/llvm-<major>/enable`
+- Buildroot: `/opt/crossbuild/llvm-<major>/buildroot/lib64`
 - Output: `out/<dist_name>/<dist_release>/llvm2/<build-arch>/`
 
 Packages:
 
-- `wisteriabg-llvm-23-runtime`
-- `wisteriabg-llvm-23-buildroot`
+- `wisteriabg-llvm-<major>-runtime`
+- `wisteriabg-llvm-<major>-buildroot`
 
 These names omit the build arch. The llvm2 RPMs are published separately from the current `wisteriabg-llvm-23-<build-arch>-*` rebuild packages.
 

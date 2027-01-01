@@ -365,7 +365,7 @@
  #region LLVM lit files
  %if %{with python_lit}
  %files -n python%{python3_pkgversion}-lit
-@@ -4129,6 +4426,142 @@
+@@ -4129,6 +4426,148 @@
  #endregion polly files
 
  #endregion files
@@ -391,7 +391,11 @@
 +%{crossbuild_prefix}/bin/dsymutil
 +%{crossbuild_prefix}/bin/llc
 +%{crossbuild_prefix}/bin/lli
++%if %{maj_ver} >= 23
 +%{crossbuild_prefix}/bin/llubi
++%else
++%{crossbuild_prefix}/bin/bugpoint
++%endif
 +%{crossbuild_prefix}/bin/opt
 +%{crossbuild_prefix}/bin/reduce-chunk-list
 +%{crossbuild_prefix}/bin/sancov
@@ -472,9 +476,11 @@
 +%{crossbuild_prefix}/bin/clang-offload-packager
 +%{crossbuild_prefix}/bin/clang-refactor
 +%{crossbuild_prefix}/bin/clang-repl
++%if %{maj_ver} >= 23
 +%{crossbuild_prefix}/bin/clang-ssaf-analyzer
 +%{crossbuild_prefix}/bin/clang-ssaf-format
 +%{crossbuild_prefix}/bin/clang-ssaf-linker
++%endif
 +%{crossbuild_prefix}/bin/clang-sycl-linker
 +%{crossbuild_prefix}/bin/diagtool
 +%{crossbuild_prefix}/bin/git-clang-format

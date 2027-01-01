@@ -52,7 +52,10 @@ EOF
   printf 'fn main() {}\n' > "$work/build.rs"
   printf 'fn main() {}\n' > "$work/src/main.rs"
   (cd "$work" && cargo build --offline)
-  file "$work/target/debug/build/hostcheck-"*/build-script-build | grep -q "$build_file"
+  # Cargo 1.103 writes host build scripts under build/<pkg>/<hash>/out/.
+  local build_script
+  build_script="$(find "$work/target/debug/build" -type f -name build_script_build -print -quit)"
+  file "$build_script" | grep -q "$build_file"
 
   # Pair target binaries are linked by the collection GCC cc.
   (cd "$work" && cargo build --offline --target "$linux_target")
@@ -87,10 +90,11 @@ pub extern "C" fn main() -> u32 {
 EOF
   (
     cd "$bpf"
-    cargo build --offline --target "$bpf_target" -Z build-std=core --release
+    # build-std resolves rust-src crates from crates.io; keep the host
+    # and Linux target checks offline, and allow the BPF sysroot fetch.
+    cargo build --target "$bpf_target" -Z build-std=core --release
   )
-  bpf-linker "$bpf/target/${bpf_target}/release/deps/bpfcheck" -o "$bpf/bpfcheck.o" || \
-    bpf-linker "$bpf/target/${bpf_target}/release/bpfcheck" -o "$bpf/bpfcheck.o"
+  bpf-linker "$bpf/target/${bpf_target}/release/bpfcheck" -o "$bpf/bpfcheck.o"
   file "$bpf/bpfcheck.o" | grep -qi 'bpf'
 }
 

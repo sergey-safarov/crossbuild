@@ -151,6 +151,24 @@ Fedora 45 and CentOS Stream 10 share `patches/llvm/llvm23.patch`. CentOS Stream 
 
 For `ppc64le`, the collection uses the `PowerPC` backend, the IEEE 128-bit `long double` ABI, and the EL10 CPU baseline `-mcpu=power9 -mtune=power10`. `compiler-rt` builds as `powerpc64le-redhat-linux`, and its output moves to `ppc64le-redhat-linux`, where `clang` looks for it.
 
+# llvm2 distro LLVM unpack
+
+The GitHub Actions `llvm2` workflow unpacks distro LLVM binary RPMs instead of rebuilding the source RPM. One build-arch RPM set serves every pipeline target of that distro. Fedora 45 keeps the `X86`, `AArch64`, and `BPF` static backends. The EL10 family also keeps `PowerPC` and `SystemZ`. Distro `libLLVM.so` still contains the distro backend list.
+
+- Install prefix: `/opt/crossbuild/llvm-23/root/usr/bin/clang`
+- Enable script: `/opt/crossbuild/llvm-23/enable`
+- Buildroot: `/opt/crossbuild/llvm-23/buildroot/lib64`
+- Output: `out/<dist_name>/<dist_release>/llvm2/<build-arch>/`
+
+Packages:
+
+- `wisteriabg-llvm-23-runtime`
+- `wisteriabg-llvm-23-buildroot`
+
+These names omit the build arch. The llvm2 RPMs are published separately from the current `wisteriabg-llvm-23-<build-arch>-*` rebuild packages.
+
+The runtime RPM postinstall reads the container architecture from `/usr/bin/bash` and writes `clang.cfg` with `--target=<container-arch>-redhat-linux`, `-fuse-ld=lld`, `--sysroot=/`, and the collection resource directory. EL10 `ppc64le` also gets `-mcpu=power9 -mtune=power10`. Host libraries needed to run the build-arch tools are copied into the buildroot, and the relocated ELFs use that loader and `RPATH`.
+
 # Rust 1.103 nightly collection
 
 Rust is one compiler for every target. The GCC and LLVM collections stay per target pair. The Rust collection installs beside the stock `rust` RPM, and an enable script selects it. `rustc` and `cargo` are build-arch binaries. Target code is produced with `--target`, the matching std package, collection LLVM for codegen, and the collection GCC linker.

@@ -245,7 +245,7 @@
  %build
  %{export_rust_env}
  
-@@ -1363,6 +1496,272 @@
+@@ -1363,6 +1496,273 @@
  %{_fileattrsdir}/cargo_vendor.attr
  %{_rpmconfigdir}/cargo_vendor.prov
  %endif
@@ -393,10 +393,11 @@
 +cp -a /usr/libexec/gcc "$host/usr/libexec/"
 +cp -a /usr/lib/gcc "$host/usr/lib/"
 +cp -a /usr/include/. "$host/usr/include/"
-+for f in /usr/lib64/crt*.o /usr/lib64/libgcc_s.so* /lib64/libgcc_s.so* \
++for f in /usr/lib64/crt*.o /usr/lib64/Scrt1.o /usr/lib64/rcrt1.o /usr/lib64/gcrt1.o \
++         /usr/lib64/libc_nonshared.a /usr/lib64/libgcc_s.so* /lib64/libgcc_s.so* \
 +         /usr/lib/gcc/%{_arch}-redhat-linux/*/libgcc.a \
 +         /usr/lib64/libc.so /usr/lib64/libc.so.6 /usr/lib64/libm.so /usr/lib64/libm.so.6 \
-+         /lib64/ld-linux-x86-64.so.2 /lib/ld-linux-aarch64.so.1; do
++         /lib64/libc.so.6 /lib64/ld-linux-x86-64.so.2 /lib/ld-linux-aarch64.so.1; do
 +  [ -e "$f" ] || continue
 +  case "$f" in
 +    /lib64/*|/lib/*) cp -aL "$f" "$host/lib64/" 2>/dev/null || cp -aL "$f" "$host/lib/" ;;

@@ -57,6 +57,7 @@ verify_toolchain() {
   file -L "$(command -v clang)" | grep -q "$build_file"
   file -L "$(command -v ld)" | grep -q "$build_file"
   test "$(clang -dumpmachine)" = "${TARGET_ARCH}-redhat-linux"
+  llvm-config --version >/dev/null
   printf 'int main(void){return 0;}\n' > hello.c
   clang hello.c -o hello
   file hello | grep -q "$target_file"

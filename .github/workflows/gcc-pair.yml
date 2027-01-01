@@ -12,13 +12,10 @@ on:
       image:
         required: true
         type: string
-      build_arch:
+      dist_out_dir:
         required: true
         type: string
-      target_arch:
-        required: true
-        type: string
-      out_dir:
+      target_archs:
         required: true
         type: string
       rhel_release:
@@ -36,17 +33,59 @@ permissions:
   actions: read
 
 jobs:
+  expand:
+    name: expand-${{ inputs.id }}
+    runs-on: ubuntu-24.04
+    outputs:
+      include: ${{ steps.expand.outputs.include }}
+    env:
+      DIST_ID: ${{ inputs.id }}
+      DIST_OUT_DIR: ${{ inputs.dist_out_dir }}
+      TARGET_ARCHS: ${{ inputs.target_archs }}
+    steps:
+      - id: expand
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          dist_id = os.environ["DIST_ID"]
+          dist_out_dir = os.environ["DIST_OUT_DIR"]
+          targets = os.environ["TARGET_ARCHS"].split()
+          pairs = []
+          for build_arch in ("x86_64", "aarch64"):
+              for target_arch in targets:
+                  if build_arch == target_arch:
+                      continue
+                  pairs.append({
+                      "id": f"{dist_id}-{target_arch}-{build_arch}",
+                      "build_arch": build_arch,
+                      "target_arch": target_arch,
+                      "out_dir": f"{dist_out_dir}/{target_arch}/gcc/{build_arch}",
+                  })
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as out:
+              out.write("include<<EOF\n")
+              out.write(json.dumps(pairs))
+              out.write("\nEOF\n")
+          PY
+
   build:
-    name: build-${{ inputs.id }}
+    name: build-${{ matrix.id }}
+    needs: expand
     if: inputs.rhel_release == '' || github.event_name != 'pull_request'
-    runs-on: ${{ inputs.build_arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.expand.outputs.include) }}
+    runs-on: ${{ matrix.build_arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 360
     container:
       image: ${{ inputs.image }}
     env:
-      BUILD_ARCH: ${{ inputs.build_arch }}
-      TARGET_ARCH: ${{ inputs.target_arch }}
-      OUT_DIR: ${{ inputs.out_dir }}
+      BUILD_ARCH: ${{ matrix.build_arch }}
+      TARGET_ARCH: ${{ matrix.target_arch }}
+      OUT_DIR: ${{ matrix.out_dir }}
       RHEL_RELEASE: ${{ inputs.rhel_release }}
     steps:
       - name: Install git
@@ -68,35 +107,39 @@ jobs:
         run: bash "scripts/gcc/${{ inputs.family }}-build.sh"
       - uses: actions/upload-artifact@v7
         with:
-          name: gcc-${{ inputs.id }}
-          path: ${{ inputs.out_dir }}
+          name: gcc-${{ matrix.id }}
+          path: ${{ matrix.out_dir }}
           if-no-files-found: error
       - name: Unsubscribe RHEL
         if: always() && inputs.rhel_release != ''
         run: bash scripts/gcc/rhel-subscribe.sh unregister
 
   verify:
-    name: verify-${{ inputs.id }}
-    needs: build
+    name: verify-${{ matrix.id }}
+    needs: [expand, build]
     if: inputs.rhel_release == '' || github.event_name != 'pull_request'
     # The worker matches BUILD_ARCH so the compiler runs natively.
     # The container matches TARGET_ARCH and runs under QEMU.
-    runs-on: ${{ inputs.build_arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.expand.outputs.include) }}
+    runs-on: ${{ matrix.build_arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 360
     env:
-      BUILD_ARCH: ${{ inputs.build_arch }}
-      TARGET_ARCH: ${{ inputs.target_arch }}
-      OUT_DIR: ${{ inputs.out_dir }}
+      BUILD_ARCH: ${{ matrix.build_arch }}
+      TARGET_ARCH: ${{ matrix.target_arch }}
+      OUT_DIR: ${{ matrix.out_dir }}
       RHEL_RELEASE: ${{ inputs.rhel_release }}
       FAMILY: ${{ inputs.family }}
       IMAGE: ${{ inputs.image }}
-      TARGET_PLATFORM: ${{ inputs.target_arch == 'x86_64' && 'amd64' || inputs.target_arch == 'aarch64' && 'arm64' || inputs.target_arch }}
+      TARGET_PLATFORM: ${{ matrix.target_arch == 'x86_64' && 'amd64' || matrix.target_arch == 'aarch64' && 'arm64' || matrix.target_arch }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
-          name: gcc-${{ inputs.id }}
-          path: ${{ inputs.out_dir }}
+          name: gcc-${{ matrix.id }}
+          path: ${{ matrix.out_dir }}
       - uses: docker/setup-qemu-action@v4
         with:
           platforms: ${{ env.TARGET_PLATFORM }}

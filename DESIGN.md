@@ -227,3 +227,5 @@ RPM Requires:
 GCC major is `16` on Fedora 45, `14` on EL10, and `11` on EL9. LLVM collection packages use major `23`. The `libLLVM` that `rustc` loads contains the build-arch backend, the pair target backend, and `BPF`. Clang's default target for the pair stays the pair target. The rust patch raises `min_llvm_version` to 22.
 
 BPF needs nightly `rust-src` and `-Z build-std=core`.
+
+The GitHub Actions `rust` workflow builds Fedora 45 Rust for the `x86_64` to `aarch64` pair and the `aarch64` to `x86_64` pair. Build jobs run on a GitHub-hosted runner that matches the build architecture. Verify jobs run the target-architecture container under QEMU on that runner. Output stays in `out/rust/fc/45/<target-arch>/<build-arch>/`.

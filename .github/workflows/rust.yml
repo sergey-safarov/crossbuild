@@ -1,0 +1,28 @@
+name: rust
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  rust:
+    name: ${{ matrix.id }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {id: fc45, family: fedora, image: "fedora:45", dist_out_dir: "out/rust/fc/45", target_archs: "x86_64 aarch64", rhel_release: ""}
+    uses: ./.github/workflows/rust-pair.yml
+    with:
+      id: ${{ matrix.id }}
+      family: ${{ matrix.family }}
+      image: ${{ matrix.image }}
+      dist_out_dir: ${{ matrix.dist_out_dir }}
+      target_archs: ${{ matrix.target_archs }}
+      rhel_release: ${{ matrix.rhel_release }}
+    secrets: inherit

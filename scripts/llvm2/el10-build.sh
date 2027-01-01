@@ -14,7 +14,7 @@ install_deps() {
   if dnf -q repolist --all | awk '{print $1}' | grep -qx crb; then
     dnf config-manager --set-enabled crb
   fi
-  dnf -y install dnf rpm cpio file rpm-build make gcc wget tar gzip
+  dnf -y install dnf rpm cpio file rpm-build make gcc gcc-c++ wget tar gzip
 }
 
 # Build and install patchelf 0.19.3 from source.

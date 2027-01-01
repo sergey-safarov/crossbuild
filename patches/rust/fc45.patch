@@ -1,9 +1,9 @@
---- rust.spec	2027-01-01 12:01:36.339526945 +0200
-+++ rust.spec	2027-01-01 15:44:58.916582743 +0200
+--- rust.spec
++++ rust.spec
 @@ -8,9 +8,16 @@
  }%{?-e:.%{-e*}}%{?-s:.%{-s*}}%{!?-n:%{?dist}}
  ## END: Set by rpmautospec
-
+ 
 +%global crossbuild_collection 1
 +%{!?target_arch:%{error:target_arch must be defined}}
 +
@@ -29,7 +29,7 @@
 +%global bootstrap_version 1.102.0
 +%global bootstrap_channel beta
 +%global bootstrap_date 2026-12-22
-
+ 
  # Only the specified arches will use bootstrap binaries.
  # NOTE: Those binaries used to be uploaded with every new release, but that was
  # a waste of lookaside cache space when they're most often unused.
@@ -37,7 +37,7 @@
  # add them to sources. Remember to remove them again after the bootstrap build!
 -#global bootstrap_arches x86_64 i686 aarch64 ppc64le s390x
 +%global bootstrap_arches x86_64 aarch64 ppc64le s390x
-
+ 
  # We need CRT files for *-wasi targets, at least as new as the commit in
  # src/ci/docker/host-x86_64/dist-various-2/build-wasi-toolchain.sh
 @@ -56,7 +63,7 @@
@@ -52,13 +52,13 @@
 @@ -134,8 +141,8 @@
    end
  end}
-
+ 
 -Source0:        %{source_dist}/%{rustc_package}.tar.xz
 -Source1:        %{source_dist}/%{rustc_package}.tar.xz.asc
 +Source0:        https://static.rust-lang.org/dist/2026-12-28/rustc-nightly-src.tar.xz
 +Source1:        https://static.rust-lang.org/dist/2026-12-28/rustc-nightly-src.tar.xz.asc
  Source2:        https://static.rust-lang.org/rust-key.gpg.ascii
-
+ 
  Source10:        %{wasi_libc_source}
 @@ -340,8 +347,12 @@
  %global llvm_root %{_libdir}/%{llvm}
@@ -76,7 +76,7 @@
 @@ -363,6 +374,65 @@
  # For src/test/run-make/static-pie
  BuildRequires:  glibc-static
-
+ 
 +%if %{crossbuild_collection}
 +%global __brp_check_rpaths %{nil}
 +%global debug_package %{nil}
@@ -144,13 +144,13 @@
  # https://github.com/rust-lang/rust/issues/11937
  Requires:       /usr/bin/cc
 +%endif
-
+ 
  %global __ranlib %{_bindir}/ranlib
-
+ 
 @@ -462,7 +533,54 @@
-
+ 
  This package includes the Rust compiler and documentation generator.
-
+ 
 +%if %{crossbuild_collection}
 +%description
 +Enable script for the Rust 1.103 nightly collection.
@@ -197,23 +197,23 @@
 +%description -n wisteriabg-rust-1.103-%{_arch}-buildroot
 +Build-architecture libraries and a host linker sysroot used inside the target container.
 +%endif
-
+ 
 +%if !%{crossbuild_collection}
  %package std-static
  Summary:        Standard library for Rust
  Provides:       %{name}-std-static-%{rust_triple} = %{version}-%{release}
-@@ -719,6 +845,7 @@
+@@ -719,6 +837,7 @@
  the Cargo package manager, and a few convenience macros for rpm builds.
-
+ 
  %endif
 +%endif
-
-
+ 
+ 
  %prep
-@@ -752,6 +879,18 @@
+@@ -752,6 +871,18 @@
  # especially for betas where the tarball is unversioned.
  test "$(cut -d' ' -f1 ./version)" = "%{lua: print((rpm.expand('%version'):gsub('~', '-'))) }"
-
+ 
 +%if %{crossbuild_collection}
 +# Nightly context differs from 1.100.1; apply the Fedora patches that still fit.
 +/usr/bin/patch -p1 < %{PATCH1}
@@ -229,23 +229,23 @@
  %patch -P1 -p1
  %patch -P2 -p1
  %patch -P3 -p1
-@@ -766,6 +905,7 @@
+@@ -766,6 +897,7 @@
  %patch -P8 -p1
  %patch -P9 -p1
  %patch -P10 -p1
 +%endif
-
+ 
  %if %with disabled_libssh2
  %patch -P100 -p1
-@@ -870,6 +1010,7 @@
+@@ -870,6 +1002,7 @@
  }
  %global export_rust_env export %{rust_env}
-
+ 
 +%if !%{crossbuild_collection}
  %build
  %{export_rust_env}
-
-@@ -1363,6 +1504,264 @@
+ 
+@@ -1363,6 +1496,272 @@
  %{_fileattrsdir}/cargo_vendor.attr
  %{_rpmconfigdir}/cargo_vendor.prov
  %endif
@@ -383,7 +383,13 @@
 +# Host linker files for Cargo build scripts and procedural macros.
 +host=%{buildroot}%{crossbuild_root}/buildroot/host
 +mkdir -p "$host/usr/bin" "$host/usr/lib" "$host/usr/lib64" "$host/usr/libexec" "$host/usr/include" "$host/lib" "$host/lib64"
-+cp -a /usr/bin/gcc /usr/bin/g++ /usr/bin/cc /usr/bin/c++ "$host/usr/bin/"
++cp -aL /usr/bin/gcc /usr/bin/g++ /usr/bin/cc /usr/bin/c++ "$host/usr/bin/"
++# collect2 searches PATH for ld. Copy the real host linker; /usr/bin/ld is an
++# alternatives symlink that resolves to the container arch inside the target image.
++cp -aL /usr/bin/ld.bfd "$host/usr/bin/ld"
++cp -aL /usr/bin/ld.bfd "$host/usr/bin/ld.bfd"
++cp -aL /usr/bin/as /usr/bin/ar /usr/bin/nm /usr/bin/ranlib \
++  /usr/bin/objcopy /usr/bin/objdump /usr/bin/strip "$host/usr/bin/"
 +cp -a /usr/libexec/gcc "$host/usr/libexec/"
 +cp -a /usr/lib/gcc "$host/usr/lib/"
 +cp -a /usr/include/. "$host/usr/include/"
@@ -421,7 +427,9 @@
 +
 +cat > %{buildroot}%{crossbuild_prefix}/bin/host-cc << 'EOF'
 +#!/bin/sh
-+exec %{crossbuild_root}/buildroot/host/usr/bin/gcc --sysroot=%{crossbuild_root}/buildroot/host "$@" -Wl,--dynamic-linker=%{crossbuild_interp} -Wl,-rpath,%{crossbuild_root}/buildroot/host/usr/lib64:%{crossbuild_root}/buildroot/host/lib64:%{crossbuild_libdir}
++PATH=%{crossbuild_root}/buildroot/host/usr/bin${PATH:+:$PATH}
++export PATH
++exec %{crossbuild_root}/buildroot/host/usr/bin/gcc -B%{crossbuild_root}/buildroot/host/usr/bin --sysroot=%{crossbuild_root}/buildroot/host "$@" -Wl,--dynamic-linker=%{crossbuild_interp} -Wl,-rpath,%{crossbuild_root}/buildroot/host/usr/lib64:%{crossbuild_root}/buildroot/host/lib64:%{crossbuild_libdir}
 +EOF
 +chmod 755 %{buildroot}%{crossbuild_prefix}/bin/host-cc
 +
@@ -507,6 +515,6 @@
 +%{crossbuild_libdir}
 +%{crossbuild_root}/buildroot/host
 +%endif
-
-
+ 
+ 
  %changelog

@@ -26,6 +26,17 @@ get_build_file() {
   esac
 }
 
+# LLVM backend name for a Linux architecture.
+get_llvm_target() {
+  case "$1" in
+    x86_64) echo X86 ;;
+    aarch64) echo AArch64 ;;
+    ppc64le) echo PowerPC ;;
+    s390x) echo SystemZ ;;
+    *) echo "unsupported arch=$1" >&2; exit 1 ;;
+  esac
+}
+
 # Install the stock compilers and the target headers and libraries.
 install_deps() {
   dnf -y install clang gcc glibc-devel libgcc file rpm
@@ -58,6 +69,10 @@ verify_toolchain() {
   file -L "$(command -v ld)" | grep -q "$build_file"
   test "$(clang -dumpmachine)" = "${TARGET_ARCH}-redhat-linux"
   llvm-config --version >/dev/null
+  targets="$(llvm-config --targets-built)"
+  echo "$targets" | grep -qw "$(get_llvm_target "$BUILD_ARCH")"
+  echo "$targets" | grep -qw "$(get_llvm_target "$TARGET_ARCH")"
+  echo "$targets" | grep -qw BPF
   printf 'int main(void){return 0;}\n' > hello.c
   clang hello.c -o hello
   file hello | grep -q "$target_file"

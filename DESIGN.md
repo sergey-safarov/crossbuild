@@ -46,9 +46,9 @@ When C++ is enabled, the compiler package is `wisteriabg-gcc-16-x86_64-gcc-c++`.
 
 The same family is reserved for the later Rust toolset, and for sysroots shared by GCC, LLVM, and Rust:
 
-- `wisteriabg-rust-1.90-x86_64-rustc`
-- `wisteriabg-rust-1.90-x86_64-cargo`
-- `wisteriabg-rust-1.90-x86_64-aarch64-linux-gnu-std`
+- `wisteriabg-rust-1.103-x86_64-rustc`
+- `wisteriabg-rust-1.103-x86_64-cargo`
+- `wisteriabg-rust-1.103-x86_64-aarch64-unknown-linux-gnu-std`
 - `wisteriabg-sysroot-x86_64-aarch64-linux-gnu-glibc2.34`
 
 NEVRA stays `Name-Version-Release.Arch`. RPM `Arch` is the build arch, because that is the CPU of the compiler binaries. The package name also includes the build arch.
@@ -143,10 +143,67 @@ The LLVM prefix stays separate from the GCC prefix, so the LLVM enable script do
 
 That source RPM builds `llvm`, `clang`, `lld`, and `compiler-rt`. Project changes apply only from `patches/llvm/`. The collection patch turns off the spec `fastclang` extras, the test suite, PGO, and LTO.
 
-The patched spec builds host `clang` and `lld` with default target `aarch64-redhat-linux` and `LLVM_TARGETS_TO_BUILD` set to `AArch64`, then builds aarch64 `compiler-rt` with that `clang`. A clang config file sets `--target`, `-fuse-ld=lld`, and the target compiler-rt resource directory. Distro clang uses libgcc for unwind. The aarch64 sysroot and the verify container supply that libgcc.
+The patched spec builds host `clang` and `lld` with default target `aarch64-redhat-linux` and `LLVM_TARGETS_TO_BUILD` set to the host backend, the pair target, and `BPF`, then builds aarch64 `compiler-rt` with that `clang`. Clang's default target stays the pair target. The extra backends let the Rust collection compile host build scripts and BPF programs with the same `libLLVM`. A clang config file sets `--target`, `-fuse-ld=lld`, and the target compiler-rt resource directory. Distro clang uses libgcc for unwind. The aarch64 sysroot and the verify container supply that libgcc.
 
 Build-architecture glibc and host libraries are packaged as `wisteriabg-llvm-23-x86_64-buildroot` under `/opt/crossbuild/llvm/aarch64-x86_64/buildroot`. Collection LLVM shared libraries stay under `root/usr/lib`. The compiler interpreter is the buildroot loader, and `RPATH` searches `root/usr/lib` and the buildroot.
 
 Fedora 45 and CentOS Stream 10 share `patches/llvm/llvm23.patch`. CentOS Stream 10 has no packaged sysroot, so its build script unpacks the target `glibc`, `glibc-devel`, `kernel-headers`, and `libgcc` RPMs into `/usr/<target-arch>-redhat-linux/sys-root/el10/`.
 
 For `ppc64le`, the collection uses the `PowerPC` backend, the IEEE 128-bit `long double` ABI, and the EL10 CPU baseline `-mcpu=power9 -mtune=power10`. `compiler-rt` builds as `powerpc64le-redhat-linux`, and its output moves to `ppc64le-redhat-linux`, where `clang` looks for it.
+
+# Rust 1.103 nightly collection
+
+Rust is one compiler for every target. The GCC and LLVM collections stay per target pair. The Rust collection installs beside the stock `rust` RPM, and an enable script selects it. `rustc` and `cargo` are build-arch binaries. Target code is produced with `--target`, the matching std package, collection LLVM for codegen, and the collection GCC linker.
+
+Packaged `rustc`, `cargo`, and `bpf-linker` use and Require the crossbuild GCC and LLVM packages from `anycast-lb` at `https://repo.anycast-lb.net/rpm`.
+
+## Sources and pins
+
+- Start from `rust-1.100.1-1.fc45.src.rpm` and keep the patches that ship inside it.
+- Update that spec to the dated nightly `2026-12-28`: `rustc 1.103.0-nightly (69d1f356e 2026-12-27)`, source `https://static.rust-lang.org/dist/2026-12-28/rustc-nightly-src.tar.xz`.
+- Bootstrap from that nightly's stage0 beta dated `2026-12-22`. Fedora 45's own rust `1.100.1` cannot bootstrap 1.103.
+- RPM `Version` is `1.103.0~nightly`. The collection name uses `1.103`.
+- Every project change to the unpacked Fedora spec stays in `patches/rust/fc45.patch`.
+- CentOS Stream 9/10, AlmaLinux 9/10, Rocky Linux 9/10, and RHEL 9/10 rebuild this same Fedora 45 source RPM. The binary RPMs are rebuilt on each distro.
+- `bpf-linker` is a separate package, version 0.13.0, built with the collection nightly `rustc` and the collection LLVM.
+
+## Rust packages
+
+- `wisteriabg-rust-1.103-<build-arch>-runtime`
+- `wisteriabg-rust-1.103-<build-arch>-rustc`
+- `wisteriabg-rust-1.103-<build-arch>-cargo`
+- `wisteriabg-rust-1.103-<build-arch>-std`
+- `wisteriabg-rust-1.103-<build-arch>-src`
+- `wisteriabg-rust-1.103-<build-arch>-<rust-target>-std`
+- `wisteriabg-rust-1.103-<build-arch>-bpf-linker`
+- `wisteriabg-rust-1.103-<build-arch>-buildroot`
+
+Rust triples:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `powerpc64le-unknown-linux-gnu`
+- `s390x-unknown-linux-gnu`
+- `bpfel-unknown-none` for little-endian BPF
+- `bpfeb-unknown-none` for `s390x`
+
+- Install prefix: `/opt/crossbuild/rust/<target-arch>-<build-arch>/root/usr`
+- Enable script: `/opt/crossbuild/rust/<target-arch>-<build-arch>/enable`
+- Output: `out/rust/<dist_name>/<dist_release>/<target-arch>/<build-arch>/`
+
+GCC stays at `/opt/crossbuild/<target-arch>-<build-arch>/root/usr`. LLVM stays at `/opt/crossbuild/llvm/<target-arch>-<build-arch>/root/usr`. The three prefixes stay separate.
+
+The Rust enable script prepends the Rust `bin` directory, sources the GCC enable script for that pair, and points `llvm-config` and the `libLLVM` search path at the LLVM collection. Cargo's Linux linker is the collection GCC `cc`. Cargo build scripts and procedural macros use a host linker from the Rust buildroot that emits build-arch binaries.
+
+`rustc` is linked against collection `libLLVM.so.23.1`. Its interpreter and `RUNPATH` use the LLVM collection buildroot and LLVM library directory. `bpf-linker` uses the same LLVM libraries.
+
+RPM Requires:
+
+- `wisteriabg-rust-1.103-<build-arch>-rustc` Requires `wisteriabg-llvm-23-<build-arch>-libs` and `wisteriabg-llvm-23-<build-arch>-buildroot`
+- `wisteriabg-rust-1.103-<build-arch>-bpf-linker` Requires the same LLVM packages and the collection `rustc`
+- each Linux `*-std` package Requires `wisteriabg-gcc-<major>-<build-arch>-gcc`
+- `wisteriabg-rust-1.103-<build-arch>-runtime` Requires `wisteriabg-gcc`
+
+GCC major is `16` on Fedora 45, `14` on EL10, and `11` on EL9. LLVM collection packages use major `23`. The `libLLVM` that `rustc` loads contains the build-arch backend, the pair target backend, and `BPF`. Clang's default target for the pair stays the pair target. The rust patch raises `min_llvm_version` to 22.
+
+BPF needs nightly `rust-src` and `-Z build-std=core`.

@@ -23,7 +23,7 @@ spec:
       default: ""
     toolchain:
       description: "Scripts directory under scripts/"
-      options: [gcc, llvm]
+      options: [gcc, llvm, rust]
       default: gcc
     job_prefix:
       description: "Prefix for both job names, for example llvm-"

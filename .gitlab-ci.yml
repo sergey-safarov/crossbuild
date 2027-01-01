@@ -63,6 +63,65 @@ include:
   - {local: .gitlab-ci/wisteriabg-gcc.yml}
   # LLVM fc/45
   - {local: .gitlab-ci/pair.yml, inputs: {id: aarch64-x86_64, family: fedora, image: "fedora:45", build_arch: x86_64, target_arch: aarch64, out_dir: "out/llvm/fc/45/aarch64/x86_64", toolchain: llvm, job_prefix: llvm-}}
+  # Rust fc/45
+  - {local: .gitlab-ci/pair.yml, inputs: {id: aarch64-x86_64, family: fedora, image: "fedora:45", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rust/fc/45/aarch64/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: x86_64-aarch64, family: fedora, image: "fedora:45", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rust/fc/45/x86_64/aarch64", toolchain: rust, job_prefix: rust-}}
+  # Rust el/9
+  - {local: .gitlab-ci/pair.yml, inputs: {id: el9-aarch64-x86_64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rust/el/9/aarch64/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: el9-ppc64le-x86_64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rust/el/9/ppc64le/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: el9-s390x-x86_64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: x86_64, target_arch: s390x, out_dir: "out/rust/el/9/s390x/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: el9-x86_64-aarch64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rust/el/9/x86_64/aarch64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: el9-ppc64le-aarch64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rust/el/9/ppc64le/aarch64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: el9-s390x-aarch64, family: el9, image: "quay.io/centos/centos:stream9", build_arch: aarch64, target_arch: s390x, out_dir: "out/rust/el/9/s390x/aarch64", toolchain: rust, job_prefix: rust-}}
+  # Rust alma/9
+  - {local: .gitlab-ci/pair.yml, inputs: {id: alma9-aarch64-x86_64, family: el9, image: "almalinux:9", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rust/alma/9/aarch64/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: alma9-ppc64le-x86_64, family: el9, image: "almalinux:9", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rust/alma/9/ppc64le/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: alma9-s390x-x86_64, family: el9, image: "almalinux:9", build_arch: x86_64, target_arch: s390x, out_dir: "out/rust/alma/9/s390x/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: alma9-x86_64-aarch64, family: el9, image: "almalinux:9", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rust/alma/9/x86_64/aarch64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: alma9-ppc64le-aarch64, family: el9, image: "almalinux:9", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rust/alma/9/ppc64le/aarch64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: alma9-s390x-aarch64, family: el9, image: "almalinux:9", build_arch: aarch64, target_arch: s390x, out_dir: "out/rust/alma/9/s390x/aarch64", toolchain: rust, job_prefix: rust-}}
+  # Rust rocky/9
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rocky9-aarch64-x86_64, family: el9, image: "rockylinux:9", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rust/rocky/9/aarch64/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rocky9-ppc64le-x86_64, family: el9, image: "rockylinux:9", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rust/rocky/9/ppc64le/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rocky9-s390x-x86_64, family: el9, image: "rockylinux:9", build_arch: x86_64, target_arch: s390x, out_dir: "out/rust/rocky/9/s390x/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rocky9-x86_64-aarch64, family: el9, image: "rockylinux:9", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rust/rocky/9/x86_64/aarch64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rocky9-ppc64le-aarch64, family: el9, image: "rockylinux:9", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rust/rocky/9/ppc64le/aarch64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rocky9-s390x-aarch64, family: el9, image: "rockylinux:9", build_arch: aarch64, target_arch: s390x, out_dir: "out/rust/rocky/9/s390x/aarch64", toolchain: rust, job_prefix: rust-}}
+  # Rust rhel/9
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rhel9-aarch64-x86_64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rust/rhel/9/aarch64/x86_64", toolchain: rust, job_prefix: rust-, rhel_release: "9"}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rhel9-ppc64le-x86_64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rust/rhel/9/ppc64le/x86_64", toolchain: rust, job_prefix: rust-, rhel_release: "9"}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rhel9-s390x-x86_64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: x86_64, target_arch: s390x, out_dir: "out/rust/rhel/9/s390x/x86_64", toolchain: rust, job_prefix: rust-, rhel_release: "9"}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rhel9-x86_64-aarch64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rust/rhel/9/x86_64/aarch64", toolchain: rust, job_prefix: rust-, rhel_release: "9"}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rhel9-ppc64le-aarch64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rust/rhel/9/ppc64le/aarch64", toolchain: rust, job_prefix: rust-, rhel_release: "9"}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rhel9-s390x-aarch64, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", build_arch: aarch64, target_arch: s390x, out_dir: "out/rust/rhel/9/s390x/aarch64", toolchain: rust, job_prefix: rust-, rhel_release: "9"}}
+  # Rust el/10
+  - {local: .gitlab-ci/pair.yml, inputs: {id: el10-aarch64-x86_64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rust/el/10/aarch64/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: el10-ppc64le-x86_64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rust/el/10/ppc64le/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: el10-s390x-x86_64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: x86_64, target_arch: s390x, out_dir: "out/rust/el/10/s390x/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: el10-x86_64-aarch64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rust/el/10/x86_64/aarch64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: el10-ppc64le-aarch64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rust/el/10/ppc64le/aarch64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: el10-s390x-aarch64, family: el10, image: "quay.io/centos/centos:stream10", build_arch: aarch64, target_arch: s390x, out_dir: "out/rust/el/10/s390x/aarch64", toolchain: rust, job_prefix: rust-}}
+  # Rust alma/10
+  - {local: .gitlab-ci/pair.yml, inputs: {id: alma10-aarch64-x86_64, family: el10, image: "almalinux:10", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rust/alma/10/aarch64/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: alma10-ppc64le-x86_64, family: el10, image: "almalinux:10", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rust/alma/10/ppc64le/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: alma10-s390x-x86_64, family: el10, image: "almalinux:10", build_arch: x86_64, target_arch: s390x, out_dir: "out/rust/alma/10/s390x/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: alma10-x86_64-aarch64, family: el10, image: "almalinux:10", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rust/alma/10/x86_64/aarch64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: alma10-ppc64le-aarch64, family: el10, image: "almalinux:10", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rust/alma/10/ppc64le/aarch64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: alma10-s390x-aarch64, family: el10, image: "almalinux:10", build_arch: aarch64, target_arch: s390x, out_dir: "out/rust/alma/10/s390x/aarch64", toolchain: rust, job_prefix: rust-}}
+  # Rust rocky/10
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rocky10-aarch64-x86_64, family: el10, image: "rockylinux:10", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rust/rocky/10/aarch64/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rocky10-ppc64le-x86_64, family: el10, image: "rockylinux:10", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rust/rocky/10/ppc64le/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rocky10-s390x-x86_64, family: el10, image: "rockylinux:10", build_arch: x86_64, target_arch: s390x, out_dir: "out/rust/rocky/10/s390x/x86_64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rocky10-x86_64-aarch64, family: el10, image: "rockylinux:10", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rust/rocky/10/x86_64/aarch64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rocky10-ppc64le-aarch64, family: el10, image: "rockylinux:10", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rust/rocky/10/ppc64le/aarch64", toolchain: rust, job_prefix: rust-}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rocky10-s390x-aarch64, family: el10, image: "rockylinux:10", build_arch: aarch64, target_arch: s390x, out_dir: "out/rust/rocky/10/s390x/aarch64", toolchain: rust, job_prefix: rust-}}
+  # Rust rhel/10
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rhel10-aarch64-x86_64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: x86_64, target_arch: aarch64, out_dir: "out/rust/rhel/10/aarch64/x86_64", toolchain: rust, job_prefix: rust-, rhel_release: "10"}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rhel10-ppc64le-x86_64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: x86_64, target_arch: ppc64le, out_dir: "out/rust/rhel/10/ppc64le/x86_64", toolchain: rust, job_prefix: rust-, rhel_release: "10"}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rhel10-s390x-x86_64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: x86_64, target_arch: s390x, out_dir: "out/rust/rhel/10/s390x/x86_64", toolchain: rust, job_prefix: rust-, rhel_release: "10"}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rhel10-x86_64-aarch64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: aarch64, target_arch: x86_64, out_dir: "out/rust/rhel/10/x86_64/aarch64", toolchain: rust, job_prefix: rust-, rhel_release: "10"}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rhel10-ppc64le-aarch64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: aarch64, target_arch: ppc64le, out_dir: "out/rust/rhel/10/ppc64le/aarch64", toolchain: rust, job_prefix: rust-, rhel_release: "10"}}
+  - {local: .gitlab-ci/pair.yml, inputs: {id: rhel10-s390x-aarch64, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", build_arch: aarch64, target_arch: s390x, out_dir: "out/rust/rhel/10/s390x/aarch64", toolchain: rust, job_prefix: rust-, rhel_release: "10"}}
 
 stages:
   - build

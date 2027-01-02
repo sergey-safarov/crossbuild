@@ -1,0 +1,191 @@
+name: gcc2-build
+
+on:
+  workflow_call:
+    inputs:
+      id:
+        required: true
+        type: string
+      family:
+        required: true
+        type: string
+      image:
+        required: true
+        type: string
+      dist_out_dir:
+        required: true
+        type: string
+      target_archs:
+        required: true
+        type: string
+      rhel_release:
+        required: false
+        type: string
+        default: ""
+    secrets:
+      RHSM_USERNAME:
+        required: false
+      RHSM_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  expand:
+    name: expand-${{ inputs.id }}
+    runs-on: ubuntu-24.04
+    outputs:
+      builds: ${{ steps.expand.outputs.builds }}
+      verifies: ${{ steps.expand.outputs.verifies }}
+    env:
+      DIST_ID: ${{ inputs.id }}
+      DIST_OUT_DIR: ${{ inputs.dist_out_dir }}
+      TARGET_ARCHS: ${{ inputs.target_archs }}
+    steps:
+      - id: expand
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          dist_id = os.environ["DIST_ID"]
+          dist_out_dir = os.environ["DIST_OUT_DIR"]
+          targets = os.environ["TARGET_ARCHS"].split()
+          builds = []
+          verifies = []
+          for build_arch in ("x86_64", "aarch64"):
+              out_dir = f"{dist_out_dir}/gcc2/{build_arch}"
+              builds.append({
+                  "id": f"{dist_id}-{build_arch}",
+                  "build_arch": build_arch,
+                  "out_dir": out_dir,
+              })
+              for target_arch in targets:
+                  if build_arch == target_arch:
+                      continue
+                  verifies.append({
+                      "id": f"{dist_id}-{target_arch}-{build_arch}",
+                      "build_id": f"{dist_id}-{build_arch}",
+                      "build_arch": build_arch,
+                      "target_arch": target_arch,
+                      "out_dir": out_dir,
+                  })
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as out:
+              out.write("builds<<EOF\n")
+              out.write(json.dumps(builds))
+              out.write("\nEOF\n")
+              out.write("verifies<<EOF\n")
+              out.write(json.dumps(verifies))
+              out.write("\nEOF\n")
+          PY
+
+  build:
+    name: build-${{ matrix.id }}
+    needs: expand
+    if: inputs.rhel_release == '' || github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.expand.outputs.builds) }}
+    runs-on: ${{ matrix.build_arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 360
+    container:
+      image: ${{ inputs.image }}
+    env:
+      BUILD_ARCH: ${{ matrix.build_arch }}
+      TARGET_ARCHS: ${{ inputs.target_archs }}
+      OUT_DIR: ${{ matrix.out_dir }}
+      RHEL_RELEASE: ${{ inputs.rhel_release }}
+    steps:
+      - name: Install git
+        run: |
+          if command -v dnf >/dev/null; then
+            dnf -y install git
+          elif command -v microdnf >/dev/null; then
+            microdnf -y install git
+          fi
+      - uses: actions/checkout@v7
+      - name: Subscribe RHEL
+        if: inputs.rhel_release != ''
+        env:
+          RHSM_USERNAME: ${{ secrets.RHSM_USERNAME }}
+          RHSM_PASSWORD: ${{ secrets.RHSM_PASSWORD }}
+          RHSM_REQUIRED_REPOS: "true"
+        run: bash scripts/gcc/rhel-subscribe.sh
+      - name: Build
+        run: bash "scripts/gcc2/${{ inputs.family }}-build.sh"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gcc2-${{ matrix.id }}
+          path: ${{ matrix.out_dir }}
+          if-no-files-found: error
+      - name: Unsubscribe RHEL
+        if: always() && inputs.rhel_release != ''
+        run: bash scripts/gcc/rhel-subscribe.sh unregister
+
+  verify:
+    name: verify-${{ matrix.id }}
+    needs: [expand, build]
+    if: inputs.rhel_release == '' || github.event_name != 'pull_request'
+    # The worker matches BUILD_ARCH so the compiler runs natively.
+    # The container matches TARGET_ARCH and runs under QEMU.
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.expand.outputs.verifies) }}
+    runs-on: ${{ matrix.build_arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    timeout-minutes: 60
+    env:
+      BUILD_ARCH: ${{ matrix.build_arch }}
+      TARGET_ARCH: ${{ matrix.target_arch }}
+      TARGET_ARCHS: ${{ inputs.target_archs }}
+      OUT_DIR: ${{ matrix.out_dir }}
+      RHEL_RELEASE: ${{ inputs.rhel_release }}
+      FAMILY: ${{ inputs.family }}
+      IMAGE: ${{ inputs.image }}
+      BUILD_ID: ${{ matrix.build_id }}
+      TARGET_PLATFORM: ${{ matrix.target_arch == 'x86_64' && 'amd64' || matrix.target_arch == 'aarch64' && 'arm64' || matrix.target_arch }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: gcc2-${{ matrix.build_id }}
+          path: ${{ matrix.out_dir }}
+      - uses: docker/setup-qemu-action@v4
+        with:
+          platforms: ${{ env.TARGET_PLATFORM }}
+      - name: Verify
+        env:
+          RHSM_USERNAME: ${{ secrets.RHSM_USERNAME }}
+          RHSM_PASSWORD: ${{ secrets.RHSM_PASSWORD }}
+        run: |
+          set -euo pipefail
+          docker run --rm --platform "linux/${TARGET_PLATFORM}" \
+            -v "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}" \
+            -w "${GITHUB_WORKSPACE}" \
+            -e BUILD_ARCH \
+            -e TARGET_ARCH \
+            -e TARGET_ARCHS \
+            -e OUT_DIR \
+            -e RHEL_RELEASE \
+            -e FAMILY \
+            -e RHSM_USERNAME \
+            -e RHSM_PASSWORD \
+            -e HOME=/root \
+            "${IMAGE}" \
+            bash -lc '
+              set -euo pipefail
+              cleanup() {
+                if [ -n "${RHEL_RELEASE:-}" ]; then
+                  bash scripts/gcc/rhel-subscribe.sh unregister
+                fi
+              }
+              trap cleanup EXIT
+              if [ -n "${RHEL_RELEASE:-}" ]; then
+                bash scripts/gcc/rhel-subscribe.sh
+              fi
+              bash "scripts/gcc2/${FAMILY}-verify.sh"
+            '

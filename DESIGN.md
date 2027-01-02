@@ -171,6 +171,26 @@ These names omit the build arch. The llvm2 RPMs are published separately from th
 
 The runtime RPM postinstall reads the container architecture from `/usr/bin/bash` and writes `clang.cfg` with `--target=<container-arch>-redhat-linux`, `-fuse-ld=lld`, `--sysroot=/`, and the collection resource directory. EL10 `ppc64le` also gets `-mcpu=power9 -mtune=power10`. Host libraries needed to run the build-arch tools are copied into the buildroot, and the relocated ELFs use that loader and `RPATH`.
 
+# gcc2 build-arch GCC rebuild
+
+The GitHub Actions `gcc2` workflow rebuilds distro GCC and binutils source RPMs. One build-arch RPM set serves every pipeline target of that distro. GCC is a single-target compiler, so each non-native target gets its own cross `gcc`, `cc1`, `libgcc`, and binutils in the same prefix.
+
+The collection major follows the distro GCC RPM. Fedora 45 ships GCC 16. The EL10 family ships GCC 14.
+
+- Install prefix: `/opt/crossbuild/gcc-<major>/root/usr/bin/<target>-redhat-linux-gcc`
+- Enable script: `/opt/crossbuild/gcc-<major>/enable`
+- Buildroot: `/opt/crossbuild/gcc-<major>/buildroot/lib64`
+- Output: `out/<dist_name>/<dist_release>/gcc2/<build-arch>/`
+
+Packages:
+
+- `wisteriabg-gcc-<major>-runtime`
+- `wisteriabg-gcc-<major>-buildroot`
+
+These names omit the build arch. The gcc2 RPMs are published separately from the current `wisteriabg-gcc-<major>-<build-arch>-*` pair packages.
+
+The staged prefix keeps triplet tool names. The runtime RPM postinstall reads the container architecture from `/usr/bin/bash` and, when that target compiler is present, links unprefixed `gcc`, `cc`, `as`, `ld`, and the other collection tools to the matching triplet names. Host libraries needed to run the build-arch tools are copied into the buildroot, and the collection ELFs use that loader and `RPATH`. Fedora 45 uses the packaged `sysroot-<arch>-fc45-glibc`. EL10 unpacks each target `glibc`, `glibc-devel`, `kernel-headers`, and `libgcc` into `/usr/<target-arch>-redhat-linux/sys-root/el10/`. EL10 `ppc64le` keeps the power9/power10 defaults, and `s390x` keeps z14/z16.
+
 # Rust 1.103 nightly collection
 
 Rust is one compiler for every target. The GCC and LLVM collections stay per target pair. The Rust collection installs beside the stock `rust` RPM, and an enable script selects it. `rustc` and `cargo` are build-arch binaries. Target code is produced with `--target`, the matching std package, collection LLVM for codegen, and the collection GCC linker.

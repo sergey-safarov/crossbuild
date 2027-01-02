@@ -162,16 +162,29 @@ The collection major follows the distro LLVM RPM. Fedora 45 and CentOS Stream 10
 - Buildroot: `/opt/crossbuild/llvm-<major>/buildroot/lib64`
 - Output: `out/<dist_name>/<dist_release>/llvm2/<build-arch>/`
 
-Packages:
+Packages follow the distro LLVM split:
 
 - `wisteriabg-llvm-<major>-filesystem`
 - `wisteriabg-llvm-<major>-libs`
+- `wisteriabg-llvm-<major>-llvm`
+- `wisteriabg-llvm-<major>-devel`
+- `wisteriabg-llvm-<major>-static`
+- `wisteriabg-llvm-<major>-clang`
+- `wisteriabg-llvm-<major>-clang-libs`
+- `wisteriabg-llvm-<major>-clang-devel`
+- `wisteriabg-llvm-<major>-clang-resource-filesystem`
+- `wisteriabg-llvm-<major>-clang-analyzer`
+- `wisteriabg-llvm-<major>-clang-tools-extra`
+- `wisteriabg-llvm-<major>-lld`
+- `wisteriabg-llvm-<major>-lld-libs`
+- `wisteriabg-llvm-<major>-lld-devel`
+- `wisteriabg-llvm-<major>-compiler-rt`
 - `wisteriabg-llvm-<major>-runtime`
 - `wisteriabg-llvm-<major>-buildroot`
 
-These names omit the build arch. The llvm2 RPMs are published separately from the current `wisteriabg-llvm-23-<build-arch>-*` rebuild packages. `filesystem` owns the collection prefix directories. `libs` owns `libLLVM.so.*`, `libLLVM-<major>.so`, `libLTO.so*`, `libRemarks.so*`, and `LLVMgold.so`. EL9 and EL10 also ship the compat `libLLVM.so.22.1` in `libs`.
+These names omit the build arch. The llvm2 RPMs are published separately from the current `wisteriabg-llvm-23-<build-arch>-*` rebuild packages. `filesystem` owns the collection prefix directories. `libs` owns `libLLVM.so.*`, `libLLVM-<major>.so`, `libLTO.so*`, `libRemarks.so*`, and `LLVMgold.so`. EL9 and EL10 also ship the compat `libLLVM.so.22.1` in `libs`. `runtime` owns the enable script.
 
-The runtime RPM postinstall reads the container architecture from `/usr/bin/bash` and writes `clang.cfg` with `--target=<container-arch>-redhat-linux`, `-fuse-ld=lld`, `--sysroot=/`, and the collection resource directory. EL10 `ppc64le` also gets `-mcpu=power9 -mtune=power10`. Host libraries needed to run the build-arch tools are copied into the buildroot, and the relocated ELFs use that loader and `RPATH`.
+The clang RPM postinstall reads the container architecture from `/usr/bin/bash` and writes `clang.cfg` with `--target=<container-arch>-redhat-linux`, `-fuse-ld=lld`, `--sysroot=/`, and the collection resource directory. EL10 `ppc64le` also gets `-mcpu=power9 -mtune=power10`. Host libraries needed to run the build-arch tools are copied into the buildroot, and the relocated ELFs use that loader and `RPATH`.
 
 # gcc2 build-arch GCC rebuild
 
@@ -246,7 +259,7 @@ RPM Requires:
 - each Linux `*-std` package Requires `wisteriabg-gcc-<major>-<build-arch>-gcc`
 - `wisteriabg-rust-1.103-<build-arch>-runtime` Requires `wisteriabg-gcc`
 
-GCC major is `16` on Fedora 45, `14` on EL10, and `11` on EL9. LLVM collection packages use major `23` and the llvm2 names `wisteriabg-llvm-23-filesystem`, `wisteriabg-llvm-23-libs`, `wisteriabg-llvm-23-runtime`, and `wisteriabg-llvm-23-buildroot`. The `libLLVM` that `rustc` loads is the llvm2 library at `/opt/crossbuild/llvm-23/root/usr/lib/libLLVM.so.23.1`. Cargo's Linux linker is the collection GCC `cc`. The rust patch raises `min_llvm_version` to 22. Building the Rust collection still installs `wisteriabg-llvm-23-runtime` for `llvm-config`.
+GCC major is `16` on Fedora 45, `14` on EL10, and `11` on EL9. LLVM collection packages use major `23` and the llvm2 distro-style names, including `wisteriabg-llvm-23-libs` and `wisteriabg-llvm-23-devel`. The `libLLVM` that `rustc` loads is the llvm2 library at `/opt/crossbuild/llvm-23/root/usr/lib/libLLVM.so.23.1`. Cargo's Linux linker is the collection GCC `cc`. The rust patch raises `min_llvm_version` to 22. Building the Rust collection installs `wisteriabg-llvm-23-devel` for `llvm-config`.
 
 BPF needs nightly `rust-src` and `-Z build-std=core`.
 

@@ -536,7 +536,11 @@ install_llvm2_toolset() {
   done
   rpm -Uvh --ignorearch --nosignature --nodigest "${rpms[@]}"
   rpm -q "${LLVM2_TOOLSET}-filesystem" "${LLVM2_TOOLSET}-libs" \
-    "${LLVM2_TOOLSET}-runtime" "${LLVM2_TOOLSET}-buildroot" >/dev/null
+    "${LLVM2_TOOLSET}-llvm" "${LLVM2_TOOLSET}-devel" "${LLVM2_TOOLSET}-static" \
+    "${LLVM2_TOOLSET}-clang" "${LLVM2_TOOLSET}-clang-libs" \
+    "${LLVM2_TOOLSET}-clang-resource-filesystem" "${LLVM2_TOOLSET}-lld" \
+    "${LLVM2_TOOLSET}-compiler-rt" "${LLVM2_TOOLSET}-runtime" \
+    "${LLVM2_TOOLSET}-buildroot" >/dev/null
   file -L /usr/bin/clang | grep -q "$target_file"
 }
 

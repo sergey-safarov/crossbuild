@@ -1,16 +1,21 @@
 --- binutils.spec
 +++ binutils.spec
-@@ -1,6 +1,22 @@
+@@ -1,3 +1,4 @@
 +%{!?target_arch:%{error:target_arch must be defined}}
- 
+ %if 0%{?rhel} < 10
+ %global have_scl_utils 1
+ %else
+@@ -20,7 +21,22 @@
+ %{?scl:%scl_package binutils}
+
  Summary: A GNU collection of binary utilities
--Name: binutils%{?_with_debug:-debug}
-+Name: wisteriabg-gcc-14-binutils-build
+-Name: %{?scl_prefix}binutils
++Name: wisteriabg-gcc-15-binutils-build
 +%global crossbuild_collection 1
 +%global __brp_check_rpaths %{nil}
 +%global debug_package %{nil}
 +%global __os_install_post %{nil}
-+%define crossbuild_root /opt/crossbuild/gcc-14
++%define crossbuild_root /opt/crossbuild/gcc-15
 +%define crossbuild_prefix %{crossbuild_root}/root/usr
 +%define crossbuild_libdir %{crossbuild_root}/buildroot/lib64
 +%ifarch x86_64
@@ -21,54 +26,56 @@
 +%endif
 +ExclusiveArch: %{_arch}
 +AutoReqProv: no
- Version: 2.41
- Release: 66%{?dist}
- License: GPL-3.0-or-later AND (GPL-3.0-or-later WITH Bison-exception-2.2) AND (LGPL-2.0-or-later WITH GCC-exception-2.0) AND BSD-3-Clause AND GFDL-1.3-or-later AND GPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-2.0-or-later
-@@ -495,6 +511,7 @@
- BuildRequires: elfutils-debuginfod-client-devel
- %endif
- 
+ # Note - a version number of X.XX is an offical upstream GNU Binutils release.
+ # A version number of X.XX.50 is a snapshot of the upstream development sources.
+ # A version number of X.XX.90 is a pre-release snapshot.
+@@ -489,6 +505,7 @@
+ %define alternatives_cmd     %{!?scl:%{_sbindir}}%{?scl:%{_root_sbindir}}/alternatives
+ %define alternatives_cmdline %{alternatives_cmd}%{?scl: --altdir %{_sysconfdir}/alternatives --admindir %{_scl_root}/var/lib/alternatives}
+
 +%if !%{crossbuild_collection}
- Requires(post): %{_sbindir}/alternatives
- Requires(preun): %{_sbindir}/alternatives
- # We also need rm.
-@@ -508,6 +525,7 @@
- # then update other packages as necessary.
- Requires: binutils-gold >= %{version}
- %endif
-+%endif
- 
- # On ARM EABI systems, we do want -gnueabi to be part of the
- # target triple.
-@@ -532,6 +550,7 @@
- 
+ Requires(post):  %{alternatives_cmd}
+ Requires(preun): %{alternatives_cmd}
+
+@@ -512,6 +529,8 @@
+
  #----------------------------------------------------------------------------
- 
+
++%endif
++
+ %description
+ Binutils is a collection of binary utilities, including ar (for
+ creating, modifying and extracting from archives), as (a family of GNU
+@@ -527,6 +546,7 @@
+
+ #----------------------------------------------------------------------------
+
 +%if !%{crossbuild_collection}
  %package devel
  Summary: BFD and opcodes static and dynamic libraries and header files
- Provides: binutils-static = %{version}-%{release}
-@@ -737,6 +756,8 @@
- 
+ Provides: %{?scl_prefix}binutils-static = %{version}-%{release}
+@@ -690,6 +710,8 @@
+
  #----------------------------------------------------------------------------
- 
+
 +%endif
 +
  %prep
- %autosetup -p1 -n binutils-%{version}
- 
-@@ -784,6 +805,7 @@
- 
+ # NB/ Do not add {?scl_prefix} to the -n option below.  The binutils sources
+ # uppack into a directory called binutils-VERSION not gcc-toolset-15-binutils-VERSION.
+@@ -751,6 +773,7 @@
+
  #----------------------------------------------------------------------------
- 
+
 +%if !%{crossbuild_collection}
  %build
- 
+
  # Building is now handled by functions which allow for both native and cross
-@@ -1658,6 +1680,47 @@
+@@ -1589,6 +1612,48 @@
  %endif
- 
+
  #----------------------------------------------------------------------------
++
 +%endif
 +
 +%if %{crossbuild_collection}
@@ -111,5 +118,5 @@
 +
 +
  %changelog
- * Mon Mar 16 2026 Nick Clifton  <nickc@redhat.com> - 2.41-66
- - Update verification of ld.bfd install.  (RHEL-238406)
+ * Fri Dec 11 2026 Siddhesh Poyarekar <siddhesh@redhat.com> - 2.44-9
+ - Explicitly depend on restorecon (RHEL-327674)

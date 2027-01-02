@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rebuild EL10 gcc and binutils source RPMs into the gcc2 collection.
+# Rebuild EL10 gcc-toolset-15 gcc and binutils source RPMs into the gcc2 collection.
 set -euo pipefail
 
 # Run from the repository root so patch and output paths stay relative.
@@ -78,7 +78,11 @@ prepare_sysroot() {
 }
 
 main() {
-  GCC2_MAJOR=14
+  GCC2_MAJOR=15
+  GCC2_GCC_SRPM=gcc-toolset-15-gcc
+  GCC2_BINUTILS_SRPM=gcc-toolset-15-binutils
+  GCC2_GCC_SPEC=gcc-toolset-15-gcc.spec
+  GCC2_BINUTILS_SPEC=binutils.spec
   GCC2_GCC_PATCH=patches/gcc2/el10-gcc.patch
   GCC2_BINUTILS_PATCH=patches/gcc2/el10-binutils.patch
   install_deps

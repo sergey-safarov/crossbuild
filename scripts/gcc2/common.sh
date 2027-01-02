@@ -9,6 +9,10 @@ CROSSBUILD_PREFIX=
 CROSSBUILD_LIBDIR=
 GCC2_GCC_PATCH=
 GCC2_BINUTILS_PATCH=
+GCC2_GCC_SRPM=gcc
+GCC2_BINUTILS_SRPM=binutils
+GCC2_GCC_SPEC=gcc.spec
+GCC2_BINUTILS_SPEC=binutils.spec
 
 # Set the collection prefix and package names from the distro GCC major.
 set_gcc2_release() {
@@ -48,21 +52,42 @@ get_build_loader() {
   esac
 }
 
+# Return the single matching source RPM path, or fail.
+find_srpm() {
+  local pattern=$1
+  local matches=()
+  shopt -s nullglob
+  matches=($pattern)
+  shopt -u nullglob
+  if [ "${#matches[@]}" -ne 1 ]; then
+    echo "expected one source RPM matching $pattern" >&2
+    exit 1
+  fi
+  printf '%s\n' "${matches[0]}"
+}
+
 # Fetch gcc and binutils source RPMs unless they are already present.
 download_srpms() {
   mkdir -p srpm
-  test -f srpm/gcc-*.src.rpm || dnf -y download --source --destdir=srpm gcc
-  test -f srpm/binutils-*.src.rpm || dnf -y download --source --destdir=srpm binutils
+  shopt -s nullglob
+  local gcc_srpms=(srpm/"${GCC2_GCC_SRPM}"-*.src.rpm)
+  local binutils_srpms=(srpm/"${GCC2_BINUTILS_SRPM}"-*.src.rpm)
+  shopt -u nullglob
+  [ "${#gcc_srpms[@]}" -gt 0 ] || dnf -y download --source --destdir=srpm "$GCC2_GCC_SRPM"
+  [ "${#binutils_srpms[@]}" -gt 0 ] || dnf -y download --source --destdir=srpm "$GCC2_BINUTILS_SRPM"
 }
 
 # Install the source RPMs and apply the gcc2 spec patches.
 unpack_and_patch() {
+  local gcc_srpm binutils_srpm
   rm -rf "$HOME/rpmbuild"
-  rpm -i srpm/binutils-*.src.rpm
-  rpm -i srpm/gcc-*.src.rpm
-  patch -p0 "$HOME/rpmbuild/SPECS/binutils.spec" < "$GCC2_BINUTILS_PATCH"
-  patch -p0 "$HOME/rpmbuild/SPECS/gcc.spec" < "$GCC2_GCC_PATCH"
-  GCC2_VERSION="$(rpm -qp --qf '%{VERSION}' srpm/gcc-*.src.rpm)"
+  gcc_srpm="$(find_srpm "srpm/${GCC2_GCC_SRPM}-*.src.rpm")"
+  binutils_srpm="$(find_srpm "srpm/${GCC2_BINUTILS_SRPM}-*.src.rpm")"
+  rpm -i "$binutils_srpm"
+  rpm -i "$gcc_srpm"
+  patch -p0 "$HOME/rpmbuild/SPECS/$GCC2_BINUTILS_SPEC" < "$GCC2_BINUTILS_PATCH"
+  patch -p0 "$HOME/rpmbuild/SPECS/$GCC2_GCC_SPEC" < "$GCC2_GCC_PATCH"
+  GCC2_VERSION="$(rpm -qp --qf '%{VERSION}' "$gcc_srpm")"
   test -n "$GCC2_VERSION"
 }
 
@@ -87,11 +112,11 @@ build_one_target() {
   export TARGET_ARCH
   prepare_sysroot
   rpmbuild -bi --nodeps --define "target_arch ${TARGET_ARCH}" \
-    "$HOME/rpmbuild/SPECS/binutils.spec"
+    "$HOME/rpmbuild/SPECS/${GCC2_BINUTILS_SPEC}"
   test -x "$GCC2_STAGE${CROSSBUILD_PREFIX}/bin/${TARGET_ARCH}-redhat-linux-as"
   write_build_tools
   rpmbuild -bi --nodeps --define "target_arch ${TARGET_ARCH}" \
-    "$HOME/rpmbuild/SPECS/gcc.spec"
+    "$HOME/rpmbuild/SPECS/${GCC2_GCC_SPEC}"
   test -x "$GCC2_STAGE${CROSSBUILD_PREFIX}/bin/${TARGET_ARCH}-redhat-linux-gcc"
 }
 

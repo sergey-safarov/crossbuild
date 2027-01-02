@@ -1,22 +1,22 @@
---- gcc.spec
-+++ gcc.spec
+--- gcc-toolset-15-gcc.spec
++++ gcc-toolset-15-gcc.spec
 @@ -1,3 +1,5 @@
 +%global crossbuild_collection 1
 +%{!?target_arch:%{error:target_arch must be defined}}
- %global DATE 20260724
- %global gitrev 9b7c3d461b3ec3ad6b529b2fa7b081b1ef1eb133
- %global gcc_version 14.4.1
-@@ -164,7 +166,23 @@
- # triggers filtering.
- %global sysroot_prefix /usr/%{_arch}-redhat-linux/sys-root/%{sysroot_dist}
- Summary: Various compilers (C, C++, Objective-C, ...)
--Name: gcc
-+Name: wisteriabg-gcc-14-build
+ %if 0%{?rhel} < 10
+ %global have_scl_utils 1
+ %else
+@@ -170,7 +172,23 @@
+ %global build_annobin_plugin 0
+ %endif
+ Summary: GCC version %{gcc_major}
+-Name: %{?scl_prefix}gcc
++Name: wisteriabg-gcc-15-build
 +%global crossbuild_collection 1
 +%global __brp_check_rpaths %{nil}
 +%global debug_package %{nil}
 +%global __os_install_post %{nil}
-+%define crossbuild_root /opt/crossbuild/gcc-14
++%define crossbuild_root /opt/crossbuild/gcc-15
 +%define crossbuild_prefix %{crossbuild_root}/root/usr
 +%define crossbuild_sysroot /usr/%{target_arch}-redhat-linux/sys-root/el10
 +%define crossbuild_libdir %{crossbuild_root}/buildroot/lib64
@@ -29,17 +29,17 @@
 +%endif
 +ExclusiveArch: %{_arch}
  Version: %{gcc_version}
- Release: %{gcc_release}%{?dist}
+ Release: %{gcc_release}.2%{?dist}
  # License notes for some of the less obvious ones:
-@@ -268,6 +286,7 @@
- %if %{build_offload_amdgcn}
- BuildRequires: llvm >= 15, lld >= 15
- %endif
+@@ -277,6 +295,7 @@
+ # Need binutils that support .loc view >= 2.30
+ # Need binutils which support --generate-missing-build-notes=yes >= 2.31
+ # Need binutils that support .base64 >= 2.43
 +%if !%{crossbuild_collection}
- Requires: cpp = %{version}-%{release}
- # Need .eh_frame ld optimizations
- # Need proper visibility support
-@@ -315,6 +334,10 @@
+ Requires: %{?scl_prefix}binutils >= 2.43
+ # Make sure gdb will understand DW_FORM_strp
+ Conflicts: gdb < 5.1-2
+@@ -306,6 +325,10 @@
  Provides: bundled(libbacktrace)
  Provides: bundled(libffi)
  Provides: gcc(major) = %{gcc_major}
@@ -47,39 +47,40 @@
 +%if %{crossbuild_collection}
 +AutoReqProv: no
 +%endif
-
- Patch0: gcc14-hack.patch
- Patch2: gcc14-sparc-config-detection.patch
-@@ -403,6 +426,7 @@
- The gcc package contains the GNU Compiler Collection version %{gcc_major}.
- You'll need this package in order to compile C code.
+ %ifarch sparc64 ppc64 ppc64le s390x x86_64 ia64 aarch64
+ Provides: liblto_plugin.so.0()(64bit)
+ %else
+@@ -428,6 +451,7 @@
+ The %{?scl_prefix}gcc%{!?scl:13} package contains the GNU Compiler Collection
+ version %{gcc_major}.
 
 +%if !%{crossbuild_collection}
  %package -n libgcc
  Summary: GCC version %{gcc_major} shared support library
  Autoreq: false
-@@ -1180,6 +1204,9 @@
- This package contains files from the GCC build to support running the GCC
- testsuites that can be installed across architectures.
+@@ -711,6 +735,9 @@
+ so that there cannot be any synchronization problems.
+ %endif
 
 +%endif
 +
 +
  %prep
- %setup -q -n gcc-%{version}-%{DATE} -a 1 -a 2 -a 3
+ %setup -q -n gcc-%{version}-%{DATE} -a 1 -a 4 -a 5
  %patch -P0 -p0 -b .hack~
-@@ -1272,6 +1299,7 @@
- # This test causes fork failures, because it spawns way too many threads
- rm -f gcc/testsuite/go.test/test/chan/goroutines.go
+@@ -836,6 +863,7 @@
+ sed -i '/^SEARCHENGINE/s/YES/NO/' libstdc++-v3/doc/doxygen/user.cfg.in
+ sed -i '/^GENERATE_TREEVIEW/s/YES/NO/' libstdc++-v3/doc/doxygen/user.cfg.in
 
 +%if !%{crossbuild_collection}
  %build
 
  # Undo the broken autoconf change in recent Fedora versions
-@@ -4572,6 +4600,81 @@
- %{sysroot_prefix}/test-support
- %{sysroot_prefix}/test-support/auto-host.h
+@@ -2919,6 +2947,82 @@
+ %{_prefix}/nvptx-none/include
+ %endif
 
++
 +%endif
 +
 +%if %{crossbuild_collection}
@@ -156,5 +157,5 @@
 +%endif
 +
  %changelog
- * Wed Nov 04 2026 Tomasz Kamiński <tkaminsk@redhat.com> - 14.4.1-5
- - fix CVE-2026-114691 (RHEL-297285)
+ * Tue Nov 03 2026 Tomasz Kamiński <tkaminsk@redhat.com> - 15.2.1-8.2
+ - fix CVE-2026-114691 (RHEL-297287)

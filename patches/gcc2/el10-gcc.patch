@@ -47,13 +47,13 @@
 +%if %{crossbuild_collection}
 +AutoReqProv: no
 +%endif
- 
+
  Patch0: gcc14-hack.patch
  Patch2: gcc14-sparc-config-detection.patch
 @@ -403,6 +426,7 @@
  The gcc package contains the GNU Compiler Collection version %{gcc_major}.
  You'll need this package in order to compile C code.
- 
+
 +%if !%{crossbuild_collection}
  %package -n libgcc
  Summary: GCC version %{gcc_major} shared support library
@@ -61,7 +61,7 @@
 @@ -1180,6 +1204,9 @@
  This package contains files from the GCC build to support running the GCC
  testsuites that can be installed across architectures.
- 
+
 +%endif
 +
 +
@@ -71,15 +71,15 @@
 @@ -1272,6 +1299,7 @@
  # This test causes fork failures, because it spawns way too many threads
  rm -f gcc/testsuite/go.test/test/chan/goroutines.go
- 
+
 +%if !%{crossbuild_collection}
  %build
- 
+
  # Undo the broken autoconf change in recent Fedora versions
 @@ -4572,6 +4600,81 @@
  %{sysroot_prefix}/test-support
  %{sysroot_prefix}/test-support/auto-host.h
- 
+
 +%endif
 +
 +%if %{crossbuild_collection}
@@ -119,7 +119,7 @@
 +  --with-system-zlib \
 +  --with-sysroot=/ \
 +  --with-build-sysroot=%{crossbuild_sysroot} \
-+  --with-build-time-tools=%{getenv:GCC2_STAGE}%{crossbuild_prefix}/bin
++  --with-build-time-tools=%{getenv:GCC2_BUILD_TOOLS}
 +make %{?_smp_mflags}
 +
 +%install

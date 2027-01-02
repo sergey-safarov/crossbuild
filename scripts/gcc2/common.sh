@@ -66,6 +66,21 @@ unpack_and_patch() {
   test -n "$GCC2_VERSION"
 }
 
+# Create unprefixed as/ld links for --with-build-time-tools.
+# GCC looks for ar, as, ld, nm, ranlib, and strip in that directory.
+write_build_tools() {
+  local tool src
+  GCC2_BUILD_TOOLS="${GCC2_WORKDIR}/tools-${TARGET_ARCH}"
+  rm -rf "$GCC2_BUILD_TOOLS"
+  mkdir -p "$GCC2_BUILD_TOOLS"
+  for tool in ar as ld nm objcopy objdump ranlib strip readelf; do
+    src="$GCC2_STAGE${CROSSBUILD_PREFIX}/bin/${TARGET_ARCH}-redhat-linux-${tool}"
+    test -e "$src"
+    ln -sfn "$src" "$GCC2_BUILD_TOOLS/${tool}"
+  done
+  export GCC2_BUILD_TOOLS
+}
+
 # Build one target's binutils and gcc into the staging prefix.
 build_one_target() {
   TARGET_ARCH=$1
@@ -74,6 +89,7 @@ build_one_target() {
   rpmbuild -bi --nodeps --define "target_arch ${TARGET_ARCH}" \
     "$HOME/rpmbuild/SPECS/binutils.spec"
   test -x "$GCC2_STAGE${CROSSBUILD_PREFIX}/bin/${TARGET_ARCH}-redhat-linux-as"
+  write_build_tools
   rpmbuild -bi --nodeps --define "target_arch ${TARGET_ARCH}" \
     "$HOME/rpmbuild/SPECS/gcc.spec"
   test -x "$GCC2_STAGE${CROSSBUILD_PREFIX}/bin/${TARGET_ARCH}-redhat-linux-gcc"

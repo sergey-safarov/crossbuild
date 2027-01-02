@@ -73,14 +73,31 @@ get_build_file() {
   esac
 }
 
+# LLVM collection major for the current distro.
+# Fedora 45 and CentOS Stream 10 ship 23. Other EL10 distros ship 22.
+get_llvm_major() {
+  local id version
+  # shellcheck disable=SC1091
+  . /etc/os-release
+  id="${ID:-}"
+  version="${VERSION_ID%%.*}"
+  if [ "$id" = fedora ] || { [ "$id" = centos ] && [ "$version" = 10 ]; }; then
+    echo 23
+  elif [ "$version" = 10 ]; then
+    echo 22
+  else
+    echo 23
+  fi
+}
+
 # List shared libraries of a BUILD_ARCH ELF inside a TARGET_ARCH container.
 # The container ldd cannot inspect a foreign-arch binary.
 list_shared() {
-  local pair="${TARGET_ARCH}-${BUILD_ARCH}"
-  local interp
+  local llvm_major interp
+  llvm_major="$(get_llvm_major)"
   case "$BUILD_ARCH" in
-    x86_64) interp="/opt/crossbuild/llvm/${pair}/buildroot/lib64/ld-linux-x86-64.so.2" ;;
-    aarch64) interp="/opt/crossbuild/llvm/${pair}/buildroot/lib64/ld-linux-aarch64.so.1" ;;
+    x86_64) interp="/opt/crossbuild/llvm-${llvm_major}/buildroot/lib64/ld-linux-x86-64.so.2" ;;
+    aarch64) interp="/opt/crossbuild/llvm-${llvm_major}/buildroot/lib64/ld-linux-aarch64.so.1" ;;
     *) echo "unsupported BUILD_ARCH=$BUILD_ARCH" >&2; exit 1 ;;
   esac
   "$interp" --list "$1"
@@ -97,10 +114,11 @@ gpgcheck=0
 EOF
 }
 
-# Install the pair GCC and LLVM collections from anycast-lb.
+# Install the pair GCC collection and the llvm2 runtime from anycast-lb.
 install_collections() {
-  local gcc_major pkgs rpm
+  local gcc_major llvm_major pkgs rpm
   gcc_major="$(get_gcc_major)"
+  llvm_major="$(get_llvm_major)"
   pkgs=(
     wisteriabg-gcc
     "wisteriabg-gcc-${gcc_major}-${BUILD_ARCH}-runtime"
@@ -109,21 +127,8 @@ install_collections() {
     "wisteriabg-gcc-${gcc_major}-${BUILD_ARCH}-binutils"
     "wisteriabg-gcc-${gcc_major}-${BUILD_ARCH}-libgcc"
     "wisteriabg-gcc-${gcc_major}-${BUILD_ARCH}-buildroot"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-runtime"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-llvm"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-libs"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-devel"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-static"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-clang"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-clang-libs"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-clang-devel"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-clang-analyzer"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-clang-tools-extra"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-lld"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-lld-libs"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-lld-devel"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-compiler-rt"
-    "wisteriabg-llvm-23-${BUILD_ARCH}-buildroot"
+    "wisteriabg-llvm-${llvm_major}-runtime"
+    "wisteriabg-llvm-${llvm_major}-buildroot"
   )
   mkdir -p /tmp/anycast-rpms
   rm -f /tmp/anycast-rpms/*.rpm
@@ -138,7 +143,7 @@ install_collections() {
       --disablerepo='*' --enablerepo=anycast-lb "${pkgs[@]}"
     rpm -Uvh --ignorearch --replacefiles --nosignature --nodigest /tmp/anycast-rpms/*.rpm
   fi
-  test -x "/opt/crossbuild/llvm/${TARGET_ARCH}-${BUILD_ARCH}/root/usr/bin/llvm-config"
+  test -x "/opt/crossbuild/llvm-${llvm_major}/root/usr/bin/llvm-config"
 }
 
 # Download the pinned Fedora rust source RPM unless it is already present.

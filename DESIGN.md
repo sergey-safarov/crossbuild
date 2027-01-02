@@ -231,7 +231,7 @@ Rust triples:
 - Enable script: `/opt/crossbuild/rust/<target-arch>-<build-arch>/enable`
 - Output: `out/rust/<dist_name>/<dist_release>/<target-arch>/<build-arch>/`
 
-GCC stays at `/opt/crossbuild/<target-arch>-<build-arch>/root/usr`. LLVM stays at `/opt/crossbuild/llvm/<target-arch>-<build-arch>/root/usr`. The three prefixes stay separate.
+GCC stays at `/opt/crossbuild/<target-arch>-<build-arch>/root/usr`. LLVM stays at `/opt/crossbuild/llvm-23/root/usr`. The three prefixes stay separate.
 
 The Rust enable script prepends the Rust `bin` directory, sources the GCC enable script for that pair, and points `llvm-config` and the `libLLVM` search path at the LLVM collection. Cargo's Linux linker is the collection GCC `cc`. Cargo build scripts and procedural macros use a host linker from the Rust buildroot that emits build-arch binaries.
 
@@ -239,12 +239,12 @@ The Rust enable script prepends the Rust `bin` directory, sources the GCC enable
 
 RPM Requires:
 
-- `wisteriabg-rust-1.103-<build-arch>-rustc` Requires `wisteriabg-llvm-23-<build-arch>-libs` and `wisteriabg-llvm-23-<build-arch>-buildroot`
+- `wisteriabg-rust-1.103-<build-arch>-rustc` Requires `wisteriabg-llvm-23-runtime` and `wisteriabg-llvm-23-buildroot`
 - `wisteriabg-rust-1.103-<build-arch>-bpf-linker` Requires the same LLVM packages and the collection `rustc`
 - each Linux `*-std` package Requires `wisteriabg-gcc-<major>-<build-arch>-gcc`
 - `wisteriabg-rust-1.103-<build-arch>-runtime` Requires `wisteriabg-gcc`
 
-GCC major is `16` on Fedora 45, `14` on EL10, and `11` on EL9. LLVM collection packages use major `23`. The `libLLVM` that `rustc` loads contains the build-arch backend, the pair target backend, and `BPF`. Clang's default target for the pair stays the pair target. The rust patch raises `min_llvm_version` to 22.
+GCC major is `16` on Fedora 45, `14` on EL10, and `11` on EL9. LLVM collection packages use major `23` and the llvm2 names `wisteriabg-llvm-23-runtime` and `wisteriabg-llvm-23-buildroot`. The `libLLVM` that `rustc` loads is the llvm2 library at `/opt/crossbuild/llvm-23/root/usr/lib/libLLVM.so.23.1`. Cargo's Linux linker is the collection GCC `cc`. The rust patch raises `min_llvm_version` to 22.
 
 BPF needs nightly `rust-src` and `-Z build-std=core`.
 

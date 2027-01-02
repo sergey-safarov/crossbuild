@@ -3,7 +3,7 @@
 @@ -8,9 +8,16 @@
  }%{?-e:.%{-e*}}%{?-s:.%{-s*}}%{!?-n:%{?dist}}
  ## END: Set by rpmautospec
- 
+
 +%global crossbuild_collection 1
 +%{!?target_arch:%{error:target_arch must be defined}}
 +
@@ -29,7 +29,7 @@
 +%global bootstrap_version 1.102.0
 +%global bootstrap_channel beta
 +%global bootstrap_date 2026-12-22
- 
+
  # Only the specified arches will use bootstrap binaries.
  # NOTE: Those binaries used to be uploaded with every new release, but that was
  # a waste of lookaside cache space when they're most often unused.
@@ -37,7 +37,7 @@
  # add them to sources. Remember to remove them again after the bootstrap build!
 -#global bootstrap_arches x86_64 i686 aarch64 ppc64le s390x
 +%global bootstrap_arches x86_64 aarch64 ppc64le s390x
- 
+
  # We need CRT files for *-wasi targets, at least as new as the commit in
  # src/ci/docker/host-x86_64/dist-various-2/build-wasi-toolchain.sh
 @@ -56,7 +63,7 @@
@@ -52,20 +52,20 @@
 @@ -134,8 +141,8 @@
    end
  end}
- 
+
 -Source0:        %{source_dist}/%{rustc_package}.tar.xz
 -Source1:        %{source_dist}/%{rustc_package}.tar.xz.asc
 +Source0:        https://static.rust-lang.org/dist/2026-12-28/rustc-nightly-src.tar.xz
 +Source1:        https://static.rust-lang.org/dist/2026-12-28/rustc-nightly-src.tar.xz.asc
  Source2:        https://static.rust-lang.org/rust-key.gpg.ascii
- 
+
  Source10:        %{wasi_libc_source}
 @@ -340,8 +347,12 @@
  %global llvm_root %{_libdir}/%{llvm}
  %global llvm_path %{llvm_root}/bin
  %else
 +%if %{crossbuild_collection}
-+%global llvm_root /opt/crossbuild/llvm/%{target_arch}-%{_arch}/root/usr
++%global llvm_root /opt/crossbuild/llvm-23/root/usr
 +%else
  %global llvm_root %{_prefix}
  %endif
@@ -76,7 +76,7 @@
 @@ -363,6 +374,65 @@
  # For src/test/run-make/static-pie
  BuildRequires:  glibc-static
- 
+
 +%if %{crossbuild_collection}
 +%global __brp_check_rpaths %{nil}
 +%global debug_package %{nil}
@@ -84,7 +84,7 @@
 +%define crossbuild_root /opt/crossbuild/rust/%{target_arch}-%{_arch}
 +%define crossbuild_prefix %{crossbuild_root}/root/usr
 +%define crossbuild_libdir %{crossbuild_root}/buildroot/lib64
-+%define llvm_collection_root /opt/crossbuild/llvm/%{target_arch}-%{_arch}
++%define llvm_collection_root /opt/crossbuild/llvm-23
 +%define llvm_collection_prefix %{llvm_collection_root}/root/usr
 +%define llvm_collection_libdir %{llvm_collection_root}/buildroot/lib64
 +%define gcc_collection_root /opt/crossbuild/%{target_arch}-%{_arch}
@@ -144,21 +144,21 @@
  # https://github.com/rust-lang/rust/issues/11937
  Requires:       /usr/bin/cc
 +%endif
- 
+
  %global __ranlib %{_bindir}/ranlib
- 
+
 @@ -462,7 +533,54 @@
- 
+
  This package includes the Rust compiler and documentation generator.
- 
+
 +%if %{crossbuild_collection}
 +%description
 +Enable script for the Rust 1.103 nightly collection.
 +
 +%package -n wisteriabg-rust-1.103-%{_arch}-rustc
 +Summary:        Collection Rust compiler
-+Requires:       wisteriabg-llvm-23-%{_arch}-libs
-+Requires:       wisteriabg-llvm-23-%{_arch}-buildroot
++Requires:       wisteriabg-llvm-23-runtime
++Requires:       wisteriabg-llvm-23-buildroot
 +Requires:       wisteriabg-rust-1.103-%{_arch}-std = %{version}-%{release}
 +Requires:       wisteriabg-rust-1.103-%{_arch}-buildroot = %{version}-%{release}
 +AutoReqProv:    no
@@ -197,23 +197,23 @@
 +%description -n wisteriabg-rust-1.103-%{_arch}-buildroot
 +Build-architecture libraries and a host linker sysroot used inside the target container.
 +%endif
- 
+
 +%if !%{crossbuild_collection}
  %package std-static
  Summary:        Standard library for Rust
  Provides:       %{name}-std-static-%{rust_triple} = %{version}-%{release}
 @@ -719,6 +837,7 @@
  the Cargo package manager, and a few convenience macros for rpm builds.
- 
+
  %endif
 +%endif
- 
- 
+
+
  %prep
 @@ -752,6 +871,18 @@
  # especially for betas where the tarball is unversioned.
  test "$(cut -d' ' -f1 ./version)" = "%{lua: print((rpm.expand('%version'):gsub('~', '-'))) }"
- 
+
 +%if %{crossbuild_collection}
 +# Nightly context differs from 1.100.1; apply the Fedora patches that still fit.
 +/usr/bin/patch -p1 < %{PATCH1}
@@ -234,17 +234,17 @@
  %patch -P9 -p1
  %patch -P10 -p1
 +%endif
- 
+
  %if %with disabled_libssh2
  %patch -P100 -p1
 @@ -870,6 +1002,7 @@
  }
  %global export_rust_env export %{rust_env}
- 
+
 +%if !%{crossbuild_collection}
  %build
  %{export_rust_env}
- 
+
 @@ -1363,6 +1496,282 @@
  %{_fileattrsdir}/cargo_vendor.attr
  %{_rpmconfigdir}/cargo_vendor.prov
@@ -525,6 +525,6 @@
 +%{crossbuild_libdir}
 +%{crossbuild_root}/buildroot/host
 +%endif
- 
- 
+
+
  %changelog

@@ -20,12 +20,12 @@ BuildRequires:  patchelf
 %define crossbuild_root /opt/crossbuild/rust/%{target_arch}-%{_arch}
 %define crossbuild_prefix %{crossbuild_root}/root/usr
 %define crossbuild_libdir %{crossbuild_root}/buildroot/lib64
-%define llvm_collection_root /opt/crossbuild/llvm/%{target_arch}-%{_arch}
+%define llvm_collection_root /opt/crossbuild/llvm-23
 %define llvm_collection_prefix %{llvm_collection_root}/root/usr
 %define llvm_collection_libdir %{llvm_collection_root}/buildroot/lib64
 
-Requires:       wisteriabg-llvm-23-%{_arch}-libs
-Requires:       wisteriabg-llvm-23-%{_arch}-buildroot
+Requires:       wisteriabg-llvm-23-runtime
+Requires:       wisteriabg-llvm-23-buildroot
 Requires:       wisteriabg-rust-1.103-%{_arch}-rustc
 
 %if "%{_arch}" == "x86_64"

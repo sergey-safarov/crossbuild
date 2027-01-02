@@ -1,6 +1,9 @@
-FROM fedora:45
+ARG BASE_IMAGE=fedora:45
+FROM ${BASE_IMAGE}
 
 ARG TARGETARCH
+ARG LLVM_RELEASE=23
+ENV LLVM_RELEASE=${LLVM_RELEASE}
 
 COPY rpms/${TARGETARCH}/ /tmp/llvm2-rpms/
 
@@ -8,7 +11,7 @@ RUN bash -lc '\
   set -euo pipefail; \
   dnf -y install clang gcc glibc-devel libgcc make file; \
   rpms=(); \
-  for rpm in /tmp/llvm2-rpms/wisteriabg-llvm-23-*.rpm; do \
+  for rpm in /tmp/llvm2-rpms/wisteriabg-llvm-${LLVM_RELEASE}-*.rpm; do \
     case "$rpm" in \
       *debuginfo*|*debugsource*) continue ;; \
     esac; \
@@ -21,11 +24,11 @@ RUN bash -lc '\
     arm64) triple=aarch64-redhat-linux ;; \
     *) echo "unsupported TARGETARCH=$TARGETARCH" >&2; exit 1 ;; \
   esac; \
-  grep -q -- "--target=${triple}" /opt/crossbuild/llvm-23/root/usr/bin/clang.cfg; \
+  grep -q -- "--target=${triple}" /opt/crossbuild/llvm-${LLVM_RELEASE}/root/usr/bin/clang.cfg; \
   rm -rf /tmp/llvm2-rpms; \
   dnf clean all'
 
-ENV PATH=/opt/crossbuild/llvm-23/root/usr/bin:$PATH
+ENV PATH=/opt/crossbuild/llvm-${LLVM_RELEASE}/root/usr/bin:$PATH
 
 WORKDIR /work
 

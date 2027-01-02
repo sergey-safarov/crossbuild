@@ -106,7 +106,7 @@ Two `libgcc` copies exist: x86_64 `libgcc` for the compiler process, from the bu
 
 The LLVM collection follows the same use-container model as GCC. The aarch64 container runs under qemu. Collection `clang` and `lld` are build-architecture binaries. The LLVM collection is rebuilt once per build/target pair.
 
-First pair: build `x86_64`, target `aarch64`, C with `clang` and `lld`. That pair passed. The GitHub Actions `llvm` workflow adds the Fedora 45 `aarch64` to `x86_64` pair and the CentOS Stream 10 pairs from `x86_64` and `aarch64` to `ppc64le`. Fedora LLVM stays limited to `x86_64` and `aarch64`. CentOS Stream 9, Rocky Linux, AlmaLinux, and RHEL follow later.
+First pair: build `x86_64`, target `aarch64`, C with `clang` and `lld`. That pair passed. The GitLab LLVM jobs add the Fedora 45 `aarch64` to `x86_64` pair and the CentOS Stream 10 pairs from `x86_64` and `aarch64` to `ppc64le`. Fedora LLVM stays limited to `x86_64` and `aarch64`. CentOS Stream 9, Rocky Linux, AlmaLinux, and RHEL follow later.
 
 Stock Fedora `clang` already contains the aarch64 backend. The collection still rebuilds LLVM because the stock compiler runs as the container architecture, its compiler-rt builtins are for that architecture, and after enable plain `clang` must default to the pair target.
 
@@ -153,7 +153,7 @@ For `ppc64le`, the collection uses the `PowerPC` backend, the IEEE 128-bit `long
 
 # llvm2 distro LLVM unpack
 
-The GitHub Actions `llvm2` workflow unpacks distro LLVM binary RPMs instead of rebuilding the source RPM. One build-arch RPM set serves every pipeline target of that distro. Fedora 45 keeps the `X86`, `AArch64`, and `BPF` static backends. The EL10 family also keeps `PowerPC` and `SystemZ`. Distro `libLLVM.so` still contains the distro backend list.
+The GitHub Actions `llvm` workflow unpacks distro LLVM binary RPMs instead of rebuilding the source RPM. One build-arch RPM set serves every pipeline target of that distro. Fedora 45 keeps the `X86`, `AArch64`, and `BPF` static backends. The EL10 family also keeps `PowerPC` and `SystemZ`. Distro `libLLVM.so` still contains the distro backend list.
 
 The collection major follows the distro LLVM RPM. Fedora 45 and CentOS Stream 10 ship LLVM 23. AlmaLinux 10, Rocky Linux 10, and RHEL 10 ship LLVM 22.
 
@@ -188,9 +188,9 @@ The clang RPM postinstall reads the container architecture from `/usr/bin/bash` 
 
 # gcc2 build-arch GCC rebuild
 
-The GitHub Actions `gcc2` workflow rebuilds distro GCC and binutils source RPMs. One build-arch RPM set serves every pipeline target of that distro. GCC is a single-target compiler, so each non-native target gets its own cross `gcc`, `cc1`, `libgcc`, and binutils in the same prefix.
+The GitHub Actions `gcc2` workflow rebuilds GCC and binutils source RPMs. One build-arch RPM set serves every pipeline target of that distro. GCC is a single-target compiler, so each non-native target gets its own cross `gcc`, `cc1`, `libgcc`, and binutils in the same prefix.
 
-The collection major follows the distro GCC RPM. Fedora 45 ships GCC 16. CentOS Stream 9 ships GCC 11. The EL10 family ships GCC 14.
+The collection major follows the rebuilt GCC RPM. Fedora 45 ships GCC 16. CentOS Stream 9, AlmaLinux 9, Rocky Linux 9, RHEL 9, CentOS Stream 10, AlmaLinux 10, Rocky Linux 10, and RHEL 10 rebuild gcc-toolset-15, so those collections use GCC 15.
 
 - Install prefix: `/opt/crossbuild/gcc-<major>/root/usr/bin/<target>-redhat-linux-gcc`
 - Enable script: `/opt/crossbuild/gcc-<major>/enable`
@@ -204,7 +204,7 @@ Packages:
 
 These names omit the build arch. The gcc2 RPMs are published separately from the current `wisteriabg-gcc-<major>-<build-arch>-*` pair packages.
 
-The staged prefix keeps triplet tool names. The runtime RPM postinstall reads the container architecture from `/usr/bin/bash` and, when that target compiler is present, links unprefixed `gcc`, `cc`, `as`, `ld`, and the other collection tools to the matching triplet names. Host libraries needed to run the build-arch tools are copied into the buildroot, and the collection ELFs use that loader and `RPATH`. Fedora 45 uses the packaged `sysroot-<arch>-fc45-glibc`. CentOS Stream 9 unpacks each target `glibc`, `glibc-devel`, `kernel-headers`, `libgcc`, and `glibc-headers` when that package exists, into `/usr/<target-arch>-redhat-linux/sys-root/el9/`. EL10 unpacks each target `glibc`, `glibc-devel`, `kernel-headers`, and `libgcc` into `/usr/<target-arch>-redhat-linux/sys-root/el10/`. EL10 `ppc64le` keeps the power9/power10 defaults, and `s390x` keeps z14/z16.
+The staged prefix keeps triplet tool names. The runtime RPM postinstall reads the container architecture from `/usr/bin/bash` and, when that target compiler is present, links unprefixed `gcc`, `cc`, `as`, `ld`, and the other collection tools to the matching triplet names. Host libraries needed to run the build-arch tools are copied into the buildroot, and the collection ELFs use that loader and `RPATH`. Fedora 45 uses the packaged `sysroot-<arch>-fc45-glibc`. The EL9 family unpacks each target `glibc`, `glibc-devel`, `kernel-headers`, `libgcc`, and `glibc-headers` when that package exists, into `/usr/<target-arch>-redhat-linux/sys-root/el9/`. EL10 unpacks each target `glibc`, `glibc-devel`, `kernel-headers`, and `libgcc` into `/usr/<target-arch>-redhat-linux/sys-root/el10/`. EL9 `ppc64le` keeps the power9/power9 defaults, and `s390x` keeps z14/z15. EL10 `ppc64le` keeps the power9/power10 defaults, and `s390x` keeps z14/z16.
 
 # Rust 1.103 nightly collection
 

@@ -1,4 +1,4 @@
-name: llvm2-build
+name: llvm-build
 
 on:
   workflow_call:

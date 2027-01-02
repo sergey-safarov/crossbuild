@@ -1,0 +1,111 @@
+--- binutils.spec
++++ binutils.spec
+@@ -1,6 +1,22 @@
++%{!?target_arch:%{error:target_arch must be defined}}
+
+ Summary: A GNU collection of binary utilities
+-Name: binutils%{?_with_debug:-debug}
++Name: wisteriabg-gcc-11-binutils-build
++%global crossbuild_collection 1
++%global __brp_check_rpaths %{nil}
++%global debug_package %{nil}
++%global __os_install_post %{nil}
++%define crossbuild_root /opt/crossbuild/gcc-11
++%define crossbuild_prefix %{crossbuild_root}/root/usr
++%define crossbuild_libdir %{crossbuild_root}/buildroot/lib64
++%ifarch x86_64
++%define crossbuild_interp %{crossbuild_libdir}/ld-linux-x86-64.so.2
++%endif
++%ifarch aarch64
++%define crossbuild_interp %{crossbuild_libdir}/ld-linux-aarch64.so.1
++%endif
++ExclusiveArch: %{_arch}
++AutoReqProv: no
+ Version: 2.35.2
+ Release: 73%{?dist}
+ License: GPLv3+
+@@ -597,10 +614,12 @@
+ BuildRequires: dejagnu, zlib-static, glibc-static, sharutils, bc
+ %endif
+
++%if !%{crossbuild_collection}
+ Requires(post): %{_sbindir}/alternatives
+ Requires(preun): %{_sbindir}/alternatives
+ # We also need rm.
+ Requires(post): coreutils
++%endif
+
+ # On ARM EABI systems, we do want -gnueabi to be part of the
+ # target triple.
+@@ -629,6 +648,7 @@
+
+ #----------------------------------------------------------------------------
+
++%if !%{crossbuild_collection}
+ %package devel
+ Summary: BFD and opcodes static and dynamic libraries and header files
+ Provides: binutils-static = %{version}-%{release}
+@@ -750,6 +770,8 @@
+ %endif
+ #----------------------------------------------------------------------------
+
++%endif
++
+ %prep
+ %autosetup -p1 -n binutils-%{version}
+
+@@ -792,6 +814,7 @@
+
+ #----------------------------------------------------------------------------
+
++%if !%{crossbuild_collection}
+ %build
+
+ set_build_configuration()
+@@ -1405,6 +1427,46 @@
+ %endif
+
+ #----------------------------------------------------------------------------
++
++%endif
++
++%if %{crossbuild_collection}
++%build
++mkdir -p obj-cross
++cd obj-cross
++../configure \
++  --build=%{_arch}-redhat-linux \
++  --host=%{_arch}-redhat-linux \
++  --target=%{target_arch}-redhat-linux \
++  --prefix=%{crossbuild_prefix} \
++  --disable-nls \
++  --disable-werror \
++  --disable-shared \
++  --without-debuginfod \
++  --with-sysroot=/
++make %{?_smp_mflags}
++
++%install
++rm -rf %{buildroot}
++make -C obj-cross install DESTDIR=%{buildroot}
++test -n "%{getenv:GCC2_STAGE}"
++install -d "%{getenv:GCC2_STAGE}%{crossbuild_prefix}/bin" \
++  "%{getenv:GCC2_STAGE}%{crossbuild_prefix}/%{target_arch}-redhat-linux"
++shopt -s nullglob
++for f in %{buildroot}%{crossbuild_prefix}/bin/%{target_arch}-redhat-linux-*; do
++  cp -a "$f" "%{getenv:GCC2_STAGE}%{crossbuild_prefix}/bin/"
++done
++shopt -u nullglob
++if [ -d %{buildroot}%{crossbuild_prefix}/%{target_arch}-redhat-linux ]; then
++  cp -a %{buildroot}%{crossbuild_prefix}/%{target_arch}-redhat-linux/. \
++    "%{getenv:GCC2_STAGE}%{crossbuild_prefix}/%{target_arch}-redhat-linux/"
++fi
++
++%files
++%{crossbuild_prefix}
++%endif
++
++
+ %changelog
+ * Tue Nov 03 2026 Nick Clifton  <nickc@redhat.com> - 2.35.2-73
+ - Enhance ld.bfd's --stats option to report more information.

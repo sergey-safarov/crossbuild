@@ -17,6 +17,7 @@ jobs:
       matrix:
         include:
           - {id: fc45, family: fedora, image: "fedora:45", dist_out_dir: "out/fc/45", target_archs: "x86_64 aarch64", rhel_release: ""}
+          - {id: el9, family: el9, image: "quay.io/centos/centos:stream9", dist_out_dir: "out/el/9", target_archs: "x86_64 aarch64", rhel_release: ""}
           - {id: el10, family: el10, image: "quay.io/centos/centos:stream10", dist_out_dir: "out/el/10", target_archs: "x86_64 aarch64 ppc64le s390x", rhel_release: ""}
           - {id: alma10, family: el10, image: "almalinux:10", dist_out_dir: "out/alma/10", target_archs: "x86_64 aarch64 ppc64le s390x", rhel_release: ""}
           - {id: rocky10, family: el10, image: "rockylinux:10", dist_out_dir: "out/rocky/10", target_archs: "x86_64 aarch64 ppc64le s390x", rhel_release: ""}

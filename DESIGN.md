@@ -190,7 +190,7 @@ The clang RPM postinstall reads the container architecture from `/usr/bin/bash` 
 
 The GitHub Actions `gcc2` workflow rebuilds distro GCC and binutils source RPMs. One build-arch RPM set serves every pipeline target of that distro. GCC is a single-target compiler, so each non-native target gets its own cross `gcc`, `cc1`, `libgcc`, and binutils in the same prefix.
 
-The collection major follows the distro GCC RPM. Fedora 45 ships GCC 16. The EL10 family ships GCC 14.
+The collection major follows the distro GCC RPM. Fedora 45 ships GCC 16. CentOS Stream 9 ships GCC 11. The EL10 family ships GCC 14.
 
 - Install prefix: `/opt/crossbuild/gcc-<major>/root/usr/bin/<target>-redhat-linux-gcc`
 - Enable script: `/opt/crossbuild/gcc-<major>/enable`
@@ -204,7 +204,7 @@ Packages:
 
 These names omit the build arch. The gcc2 RPMs are published separately from the current `wisteriabg-gcc-<major>-<build-arch>-*` pair packages.
 
-The staged prefix keeps triplet tool names. The runtime RPM postinstall reads the container architecture from `/usr/bin/bash` and, when that target compiler is present, links unprefixed `gcc`, `cc`, `as`, `ld`, and the other collection tools to the matching triplet names. Host libraries needed to run the build-arch tools are copied into the buildroot, and the collection ELFs use that loader and `RPATH`. Fedora 45 uses the packaged `sysroot-<arch>-fc45-glibc`. EL10 unpacks each target `glibc`, `glibc-devel`, `kernel-headers`, and `libgcc` into `/usr/<target-arch>-redhat-linux/sys-root/el10/`. EL10 `ppc64le` keeps the power9/power10 defaults, and `s390x` keeps z14/z16.
+The staged prefix keeps triplet tool names. The runtime RPM postinstall reads the container architecture from `/usr/bin/bash` and, when that target compiler is present, links unprefixed `gcc`, `cc`, `as`, `ld`, and the other collection tools to the matching triplet names. Host libraries needed to run the build-arch tools are copied into the buildroot, and the collection ELFs use that loader and `RPATH`. Fedora 45 uses the packaged `sysroot-<arch>-fc45-glibc`. CentOS Stream 9 unpacks each target `glibc`, `glibc-devel`, `kernel-headers`, `libgcc`, and `glibc-headers` when that package exists, into `/usr/<target-arch>-redhat-linux/sys-root/el9/`. EL10 unpacks each target `glibc`, `glibc-devel`, `kernel-headers`, and `libgcc` into `/usr/<target-arch>-redhat-linux/sys-root/el10/`. EL10 `ppc64le` keeps the power9/power10 defaults, and `s390x` keeps z14/z16.
 
 # Rust 1.103 nightly collection
 

@@ -14,11 +14,28 @@ Summary:        Unpacked distro LLVM %{llvm_release} collection
 License:        Apache-2.0 WITH LLVM-exception OR NCSA
 BuildArch:      %{_arch}
 AutoReqProv:    no
+Requires:       wisteriabg-llvm-%{llvm_release}-filesystem = %{version}-%{release}
+Requires:       wisteriabg-llvm-%{llvm_release}-libs = %{version}-%{release}
 Requires:       wisteriabg-llvm-%{llvm_release}-buildroot = %{version}-%{release}
 
 %description
 Distro LLVM, clang, and lld relocated under %{crossbuild_root}.
 The runtime postinstall writes clang.cfg for the container architecture.
+
+%package -n wisteriabg-llvm-%{llvm_release}-filesystem
+Summary:        Directories for the LLVM %{llvm_release} collection
+AutoReqProv:    no
+
+%description -n wisteriabg-llvm-%{llvm_release}-filesystem
+Collection prefix directories shared by the LLVM %{llvm_release} packages.
+
+%package -n wisteriabg-llvm-%{llvm_release}-libs
+Summary:        Shared LLVM %{llvm_release} libraries for the collection
+AutoReqProv:    no
+Requires:       wisteriabg-llvm-%{llvm_release}-filesystem = %{version}-%{release}
+
+%description -n wisteriabg-llvm-%{llvm_release}-libs
+Collection libLLVM, libLTO, and libRemarks under %{crossbuild_prefix}/lib.
 
 %package -n wisteriabg-llvm-%{llvm_release}-buildroot
 Summary:        %{_arch} runtime used to execute the LLVM %{llvm_release} collection
@@ -82,13 +99,42 @@ if [ "$1" -eq 0 ]; then
 fi
 
 %files
-%dir %{crossbuild_root}
 %{crossbuild_root}/enable
-%{crossbuild_root}/root
+%{crossbuild_prefix}/bin
+%{crossbuild_prefix}/include
+%{crossbuild_prefix}/lib/clang
+%{crossbuild_prefix}/lib/cmake
+%{crossbuild_prefix}/lib/libLLVM.so
+%{crossbuild_prefix}/lib/libLLVM*.a
+%{crossbuild_prefix}/lib/libclang*
+%{crossbuild_prefix}/lib/liblld*
+%{crossbuild_prefix}/libexec
+%{crossbuild_prefix}/share
+
+%files -n wisteriabg-llvm-%{llvm_release}-filesystem
+%dir %{crossbuild_root}
+%dir %{crossbuild_root}/root
+%dir %{crossbuild_prefix}
+%dir %{crossbuild_prefix}/bin
+%dir %{crossbuild_prefix}/include
+%dir %{crossbuild_prefix}/lib
+%{crossbuild_prefix}/lib64
+%dir %{crossbuild_prefix}/lib/cmake
+%dir %{crossbuild_prefix}/libexec
+%dir %{crossbuild_prefix}/share
+
+%files -n wisteriabg-llvm-%{llvm_release}-libs
+%{crossbuild_prefix}/lib/libLLVM.so.*
+%{crossbuild_prefix}/lib/libLLVM-%{llvm_release}.so
+%{crossbuild_prefix}/lib/libLTO.so*
+%{crossbuild_prefix}/lib/libRemarks.so*
+%{crossbuild_prefix}/lib/LLVMgold.so
 
 %files -n wisteriabg-llvm-%{llvm_release}-buildroot
 %{crossbuild_libdir}
 
 %changelog
+* Sat Jan 02 2027 crossbuild <crossbuild@localhost> - 23.1.8-1
+- Split LLVM filesystem and libs packages for the llvm2 collection
 * Fri Jan 01 2027 crossbuild <crossbuild@localhost> - 23.1.8-1
 - Package unpacked distro LLVM for the llvm2 collection

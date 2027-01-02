@@ -127,6 +127,8 @@ install_collections() {
     "wisteriabg-gcc-${gcc_major}-${BUILD_ARCH}-binutils"
     "wisteriabg-gcc-${gcc_major}-${BUILD_ARCH}-libgcc"
     "wisteriabg-gcc-${gcc_major}-${BUILD_ARCH}-buildroot"
+    "wisteriabg-llvm-${llvm_major}-filesystem"
+    "wisteriabg-llvm-${llvm_major}-libs"
     "wisteriabg-llvm-${llvm_major}-runtime"
     "wisteriabg-llvm-${llvm_major}-buildroot"
   )

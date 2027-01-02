@@ -457,7 +457,7 @@ patchelf_collection() {
   done < "$LLVM2_STAGE/elf.list"
 }
 
-# Build the runtime and buildroot RPMs from the staged tree.
+# Build the collection RPMs from the staged tree.
 build_collection_rpms() {
   export LLVM2_STAGE
   rpmbuild -bb --nodeps \
@@ -535,6 +535,8 @@ install_llvm2_toolset() {
     rpms+=("$rpm")
   done
   rpm -Uvh --ignorearch --nosignature --nodigest "${rpms[@]}"
+  rpm -q "${LLVM2_TOOLSET}-filesystem" "${LLVM2_TOOLSET}-libs" \
+    "${LLVM2_TOOLSET}-runtime" "${LLVM2_TOOLSET}-buildroot" >/dev/null
   file -L /usr/bin/clang | grep -q "$target_file"
 }
 

@@ -157,7 +157,8 @@
 +
 +%package -n wisteriabg-rust-1.103-%{_arch}-rustc
 +Summary:        Collection Rust compiler
-+Requires:       wisteriabg-llvm-23-runtime
++Requires:       wisteriabg-llvm-23-filesystem
++Requires:       wisteriabg-llvm-23-libs
 +Requires:       wisteriabg-llvm-23-buildroot
 +Requires:       wisteriabg-rust-1.103-%{_arch}-std = %{version}-%{release}
 +Requires:       wisteriabg-rust-1.103-%{_arch}-buildroot = %{version}-%{release}

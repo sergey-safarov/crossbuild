@@ -45,9 +45,10 @@ llvm_major="$(get_llvm_major)"
 list_shared "$(command -v rustc)" | grep -q "/opt/crossbuild/llvm-${llvm_major}/root/usr/lib/libLLVM.so.${llvm_major}.1"
 list_shared "$(command -v bpf-linker)" | grep -q "/opt/crossbuild/llvm-${llvm_major}/root/usr/lib/libLLVM.so.${llvm_major}.1"
 
-rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-rustc" | grep -q "wisteriabg-llvm-${llvm_major}-runtime"
+rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-rustc" | grep -q "wisteriabg-llvm-${llvm_major}-filesystem"
+rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-rustc" | grep -q "wisteriabg-llvm-${llvm_major}-libs"
 rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-rustc" | grep -q "wisteriabg-llvm-${llvm_major}-buildroot"
-rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-bpf-linker" | grep -q "wisteriabg-llvm-${llvm_major}-runtime"
+rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-bpf-linker" | grep -q "wisteriabg-llvm-${llvm_major}-libs"
 rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-${linux_target}-std" | grep -q "wisteriabg-gcc-${gcc_major}-${BUILD_ARCH}-gcc"
 rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-runtime" | grep -q "wisteriabg-gcc"
 

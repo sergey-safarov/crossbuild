@@ -24,7 +24,8 @@ BuildRequires:  patchelf
 %define llvm_collection_prefix %{llvm_collection_root}/root/usr
 %define llvm_collection_libdir %{llvm_collection_root}/buildroot/lib64
 
-Requires:       wisteriabg-llvm-23-runtime
+Requires:       wisteriabg-llvm-23-filesystem
+Requires:       wisteriabg-llvm-23-libs
 Requires:       wisteriabg-llvm-23-buildroot
 Requires:       wisteriabg-rust-1.103-%{_arch}-rustc
 

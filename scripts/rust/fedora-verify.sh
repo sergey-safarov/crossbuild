@@ -31,9 +31,10 @@ verify_toolchain() {
   list_shared "$(command -v rustc)" | grep -q "/opt/crossbuild/llvm-23/root/usr/lib/libLLVM.so.23.1"
   list_shared "$(command -v bpf-linker)" | grep -q "/opt/crossbuild/llvm-23/root/usr/lib/libLLVM.so.23.1"
 
-  rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-rustc" | grep -q "wisteriabg-llvm-23-runtime"
+  rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-rustc" | grep -q "wisteriabg-llvm-23-filesystem"
+  rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-rustc" | grep -q "wisteriabg-llvm-23-libs"
   rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-rustc" | grep -q "wisteriabg-llvm-23-buildroot"
-  rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-bpf-linker" | grep -q "wisteriabg-llvm-23-runtime"
+  rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-bpf-linker" | grep -q "wisteriabg-llvm-23-libs"
   rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-${linux_target}-std" | grep -q "wisteriabg-gcc-${gcc_major}-${BUILD_ARCH}-gcc"
   rpm -qR "wisteriabg-rust-1.103-${BUILD_ARCH}-runtime" | grep -q "wisteriabg-gcc"
 

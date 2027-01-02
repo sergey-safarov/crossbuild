@@ -139,7 +139,8 @@ copy_root_libs() {
   find "$GCC2_STAGE${CROSSBUILD_PREFIX}" -type f -exec file {} + |
     awk -F: '/ELF [0-9]+-bit.*(executable|shared object)/ {print $1}' |
     while read -r elf; do
-      file "$elf" | grep -q "$build_file" || continue
+      # file without -b includes the path; /tmp/gcc2-aarch64 would match aarch64.
+      file -b "$elf" | grep -q "$build_file" || continue
       printf '%s\n' "$elf"
     done > "$GCC2_STAGE/elf.list"
   while read -r elf; do

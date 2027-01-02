@@ -1,4 +1,4 @@
-name: llvm2
+name: llvm
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   actions: read
 
 jobs:
-  llvm2:
+  llvm:
     name: ${{ matrix.id }}
     strategy:
       fail-fast: false
@@ -25,7 +25,7 @@ jobs:
           - {id: alma9, family: el9, image: "almalinux:9", dist_out_dir: "out/alma/9", target_archs: "x86_64 aarch64", rhel_release: ""}
           - {id: rocky9, family: el9, image: "rockylinux:9", dist_out_dir: "out/rocky/9", target_archs: "x86_64 aarch64", rhel_release: ""}
           - {id: rhel9, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", dist_out_dir: "out/rhel/9", target_archs: "x86_64 aarch64", rhel_release: "9"}
-    uses: ./.github/workflows/llvm2-build.yml
+    uses: ./.github/workflows/llvm-build.yml
     with:
       id: ${{ matrix.id }}
       family: ${{ matrix.family }}

@@ -1,12 +1,9 @@
-name: llvm2-image
+name: llvm-image
 
 on:
-  workflow_dispatch:
-    inputs:
-      run_id:
-        description: llvm2 workflow run id that produced the fc45 artifacts
-        required: true
-        default: "53265564279"
+  workflow_run:
+    workflows: [llvm]
+    types: [completed]
 
 permissions:
   contents: read
@@ -14,20 +11,40 @@ permissions:
 
 jobs:
   image:
+    name: ${{ matrix.id }}
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_branch == github.event.repository.default_branch
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {id: fc45}
+          - {id: el9}
+          - {id: alma9}
+          - {id: rocky9}
+          - {id: rhel9}
+          - {id: el10}
+          - {id: alma10}
+          - {id: rocky10}
+          - {id: rhel10}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - uses: actions/download-artifact@v8
         with:
-          name: llvm2-fc45-x86_64
-          path: out/llvm-image/fc45/x86_64
-          run-id: ${{ inputs.run_id }}
+          name: llvm2-${{ matrix.id }}-x86_64
+          path: out/llvm-image/${{ matrix.id }}/x86_64
+          run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/download-artifact@v8
         with:
-          name: llvm2-fc45-aarch64
-          path: out/llvm-image/fc45/aarch64
-          run-id: ${{ inputs.run_id }}
+          name: llvm2-${{ matrix.id }}-aarch64
+          path: out/llvm-image/${{ matrix.id }}/aarch64
+          run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/setup-qemu-action@v4
         with:
@@ -35,15 +52,29 @@ jobs:
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
         with:
-          username: wisteriabg
+          username: ${{ secrets.DOCKER_USER }}
           password: ${{ secrets.DOCKER_SECRET_PUSH }}
       - name: Build and push
-        run: bash scripts/llvm2/fc45-image.sh --skip-download --push
+        env:
+          IMAGE: ${{ secrets.DOCKER_USER }}/llvm:${{ matrix.id }}
+        run: bash scripts/llvm2/fc45-image.sh --distro ${{ matrix.id }} --skip-download --push
+
+  description:
+    needs: image
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_branch == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Docker Hub Description
         uses: peter-evans/dockerhub-description@v5
         with:
-          username: wisteriabg
+          username: ${{ secrets.DOCKER_USER }}
           password: ${{ secrets.DOCKER_SECRET_DESC }}
-          repository: wisteriabg/llvm
+          repository: ${{ secrets.DOCKER_USER }}/llvm
           readme-filepath: ./docker/llvm/README.md
-          short-description: Fedora 45 LLVM collection for x86_64 and aarch64
+          short-description: LLVM collection images for Fedora 45 and EL 9/10

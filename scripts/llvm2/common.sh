@@ -149,6 +149,17 @@ download_and_unpack_build_packages() {
   done
 }
 
+# Download one compiler-rt RPM for ARCH into DESTDIR.
+# Alma mirrorlists ignore --forcearch, so fall back to an arch-qualified name.
+download_compiler_rt() {
+  local arch=$1
+  local destdir=$2
+  if dnf -y download --forcearch="$arch" --destdir="$destdir" compiler-rt; then
+    return 0
+  fi
+  dnf -y download --forcearch="$arch" --destdir="$destdir" "compiler-rt.${arch}"
+}
+
 # Download target compiler-rt RPMs and unpack them beside the host runtime.
 download_and_unpack_target_compiler_rt() {
   local arch rpm destdir
@@ -158,7 +169,7 @@ download_and_unpack_target_compiler_rt() {
     mkdir -p "$destdir"
     # Host-arch metadata stays cached after the build-arch download.
     dnf clean all
-    dnf -y download --forcearch="$arch" --destdir="$destdir" compiler-rt
+    download_compiler_rt "$arch" "$destdir"
     find "$destdir" -maxdepth 1 -type f -name '*.rpm' \
       ! -name "*.${arch}.rpm" -delete
     find "$destdir" -maxdepth 1 -type f -name '*.rpm' \

@@ -21,7 +21,10 @@ jobs:
           # - {id: alma10, family: el10, image: "almalinux:10", dist_out_dir: "out/alma/10", target_archs: "x86_64 aarch64 ppc64le s390x", rhel_release: ""}
           # - {id: rocky10, family: el10, image: "rockylinux:10", dist_out_dir: "out/rocky/10", target_archs: "x86_64 aarch64 ppc64le s390x", rhel_release: ""}
           # - {id: rhel10, family: el10, image: "registry.access.redhat.com/ubi10/ubi:10.3", dist_out_dir: "out/rhel/10", target_archs: "x86_64 aarch64 ppc64le s390x", rhel_release: "10"}
-          - {id: el9, family: el9, image: "quay.io/centos/centos:stream9", dist_out_dir: "out/el/9", target_archs: "x86_64 aarch64 ppc64le s390x", rhel_release: ""}
+          - {id: el9, family: el9, image: "quay.io/centos/centos:stream9", dist_out_dir: "out/el/9", target_archs: "x86_64 aarch64", rhel_release: ""}
+          - {id: alma9, family: el9, image: "almalinux:9", dist_out_dir: "out/alma/9", target_archs: "x86_64 aarch64", rhel_release: ""}
+          - {id: rocky9, family: el9, image: "rockylinux:9", dist_out_dir: "out/rocky/9", target_archs: "x86_64 aarch64", rhel_release: ""}
+          - {id: rhel9, family: el9, image: "registry.access.redhat.com/ubi9/ubi:9.9", dist_out_dir: "out/rhel/9", target_archs: "x86_64 aarch64", rhel_release: "9"}
     uses: ./.github/workflows/llvm2-build.yml
     with:
       id: ${{ matrix.id }}

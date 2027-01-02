@@ -114,7 +114,7 @@ gpgcheck=0
 EOF
 }
 
-# Install the pair GCC collection and the llvm2 runtime from anycast-lb.
+# Install the pair GCC collection and the llvm2 split packages from anycast-lb.
 install_collections() {
   local gcc_major llvm_major pkgs rpm
   gcc_major="$(get_gcc_major)"
